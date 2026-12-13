@@ -1,0 +1,8 @@
+{
+  "name": "wix-media",
+  "version": "1.2.1",
+  "description": "Audit a Wix template's images and SVGs on a review page and export the fixes you approve.",
+  "author": {
+    "name": "Wix Template Asset Audit"
+  }
+}

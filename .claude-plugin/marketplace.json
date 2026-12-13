@@ -1,0 +1,14 @@
+{
+  "name": "wix-template-review",
+  "owner": {
+    "name": "Wix Template Asset Audit"
+  },
+  "plugins": [
+    {
+      "name": "wix-media",
+      "source": "./plugins/wix-media",
+      "description": "Audit a Wix template's images and SVGs and export the fixes you approve."
+    }
+  ],
+  "description": "Review Wix template images and SVGs and export the fixes you approve."
+}

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title><!--PAGE_TITLE--></title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Tinos:ital@0;1&family=Wix+Madefor+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0e0d10;--cta:#333;--page:#f3f3f3;--card:#fff;--grey:#6b6b72;--line:#eae9e9;--blue:#2b50e0;--blue-soft:#dfe6ff;--blue-ink:#14267a;--warn:#e8590c;--warn-soft:#ffe6d6;--warn-ink:#7a2e05}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--page);color:var(--ink);font:15px/1.45 "Wix Madefor Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.stage :focus-visible{outline-color:#fff}
+[hidden]{display:none!important}
+.grow{flex:1}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1 i,h2 i{font-family:Tinos,Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.02em}
+
+/* header */
+header{display:flex;align-items:center;gap:20px;padding:16px 28px;flex-wrap:wrap}
+.mark{display:flex;align-items:center;gap:12px}
+.dot{width:25px;height:25px;border-radius:50%;background:var(--blue);position:relative;flex:none}
+.dot::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--ink)}
+.word{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:24px;letter-spacing:-1px;white-space:nowrap}
+.biz{display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:6px 14px 6px 6px;font-size:14px;font-weight:500;min-width:0}
+.biz span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.biz i{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-style:normal;font-family:Archivo,system-ui,sans-serif;font-size:13px;flex:none}
+.cta{font-family:Archivo,system-ui,sans-serif;font-weight:500;letter-spacing:-.02em;background:var(--cta);color:#f3f3f3;border-radius:10px;height:44px;padding:0 22px;font-size:18px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.cta:hover{background:#000}
+.cta:disabled{background:#c4c4c9;color:#fff}
+.done{display:flex;align-items:center;gap:10px;background:#fff;border-radius:99px;padding:6px 6px 6px 16px;font-size:14px;min-height:44px}
+.done b{font-weight:600}
+.copy{background:var(--blue-soft);color:var(--blue-ink);font-weight:600;border-radius:99px;padding:7px 14px;font-size:13px;white-space:nowrap}
+
+/* layout */
+.app{display:grid;grid-template-columns:var(--l,360px) minmax(0,1fr) var(--r,360px);gap:12px;padding:0 16px 16px;min-height:0;transition:grid-template-columns .22s ease}
+.app.lc{--l:96px}
+.app.rc{grid-template-columns:var(--l,360px) minmax(0,1fr)}
+.app.rc .right{display:none}
+.cardp{background:var(--card);border-radius:22px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.ib{width:32px;height:32px;border-radius:50%;color:var(--grey);font-size:15px;display:grid;place-items:center;flex:none}
+.ib:hover{background:var(--page);color:var(--ink)}
+body.max{grid-template-rows:minmax(0,1fr)}
+.max header,.max .left,.max .right{display:none}
+.max .app{grid-template-columns:minmax(0,1fr);padding:0;gap:0}
+.max .stage{border-radius:0}
+
+/* list */
+.l-head{padding:20px 16px 14px 22px}
+.l-head .t{display:flex;align-items:center}
+.eyebrow{font-family:Tinos,Georgia,serif;font-size:19px;letter-spacing:-.5px;flex:1;white-space:nowrap}
+h1{font-family:Archivo,system-ui,sans-serif;font-weight:600;font-size:30px;line-height:32px;letter-spacing:-1.2px;margin-top:6px}
+.l-head .row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--grey);white-space:nowrap}
+.link{color:var(--blue);font-weight:600;font-size:14px;border-radius:6px}
+.link:disabled{color:var(--grey)}
+.note{margin-top:12px;font-size:13px;color:var(--warn-ink);background:var(--warn-soft);border-radius:12px;padding:8px 12px}
+.list{flex:1;overflow:auto;padding:0 10px 14px}
+.grp{font-family:Archivo,system-ui,sans-serif;font-weight:600;font-size:15px;letter-spacing:-.2px;padding:16px 12px 8px;display:flex;gap:8px;white-space:nowrap;width:100%;text-align:left;border-radius:12px}
+.grp span{color:var(--grey);font-weight:500}
+.item{display:flex;gap:8px;align-items:center;padding:0 12px 0 0;border-radius:18px}
+.item:hover{background:#f8f8f8}
+.item.cur{background:var(--page)}
+.go{display:flex;gap:14px;align-items:center;flex:1;min-width:0;text-align:left;padding:6px;border-radius:18px}
+.th{width:72px;height:72px;border-radius:14px;background:var(--page);flex:none;display:grid;place-items:center;overflow:hidden;position:relative}
+.item.cur .th{background:#fff}
+.th.dk,.item.cur .th.dk{background:#1b1c20}
+.th img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.th.pad img{max-width:64%;max-height:64%}
+.tx{min-width:0;flex:1}
+.tx b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx span{font-size:13px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ck{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:50%;border:2px solid #8e8e96;background:#fff;flex:none;cursor:pointer;display:block}
+.ck:checked{border-color:var(--blue);background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
+.ck:disabled{opacity:.55;cursor:not-allowed}
+.flag{width:24px;height:24px;border-radius:50%;background:var(--warn-soft);color:var(--warn-ink);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none;font-family:Archivo,system-ui,sans-serif}
+.lc .item{padding:0;justify-content:center}
+.lc .go{padding:5px;justify-content:center;flex:none}
+.lc .tx,.lc .item>.ck,.lc .item>.flag,.lc h1,.lc .l-head .row,.lc .eyebrow,.lc .grp,.lc .note{display:none}
+.lc .th{width:60px;height:60px}
+.lc .l-head{padding:14px 0 6px;display:grid;place-items:center}
+.lc .list{padding:0 8px 12px}
+.lc .th.on::after,.lc .th.needs::after{content:"";position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px #fff}
+.lc .th.needs::after{background:var(--warn)}
+
+/* stage */
+.stage{position:relative;background:var(--ink);border-radius:22px;min-width:0;min-height:0;padding:64px 56px 56px}
+.tb{position:absolute;top:14px;left:16px;right:16px;display:flex;gap:6px;align-items:center;color:#9a9ca6;font-size:13px}
+.count{padding-left:6px;white-space:nowrap}
+.db{height:34px;min-width:34px;padding:0 13px;border-radius:99px;background:rgba(255,255,255,.1);color:#fff;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;justify-content:center;white-space:nowrap}
+.db:hover{background:rgba(255,255,255,.22)}
+.db[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.seg{display:inline-flex;gap:2px;background:rgba(255,255,255,.1);border-radius:99px;padding:3px}
+.sw{width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+.sw i{width:14px;height:14px;border-radius:50%;border:1.5px solid #8b8d97;display:block}
+.sw.dark i{background:var(--ink)}.sw.light i{background:#f3f3f3}
+.sw.check i{background:conic-gradient(#b9bac2 25%,#fff 0 50%,#b9bac2 0 75%,#fff 0)}
+.sw[aria-pressed="true"]{background:#fff}
+.fitbox{container-type:size;width:100%;height:100%;display:grid;place-items:center;border-radius:14px}
+.fitbox.bg-light{background:#f3f3f3;padding:24px}
+.fitbox.bg-check{background:conic-gradient(#d9d9de 25%,#fff 0 50%,#d9d9de 0 75%,#fff 0) 0 0/24px 24px;padding:24px}
+.big{max-width:100cqw;max-height:100cqh;object-fit:contain;border-radius:6px;cursor:zoom-in;user-select:none;-webkit-user-drag:none}
+.big.vec{max-width:60cqw;max-height:60cqh}
+.none{color:#9a9ca6;font-size:14px}
+.ba{position:relative;line-height:0;width:min(100cqw,calc(100cqh*var(--ar)));aspect-ratio:var(--ar);flex:none}
+.ba img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;user-select:none}
+.ba .before{position:absolute;inset:0}
+.ba .bar{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.ba .bar::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#111;font-size:11px;line-height:1;padding:9px 8px;border-radius:99px;white-space:nowrap}
+.ba:focus-within .bar::after{box-shadow:0 0 0 3px var(--blue)}
+.ba .tag{position:absolute;bottom:12px;font-size:12px;font-weight:500;line-height:1;background:rgba(14,13,16,.7);color:#fff;padding:7px 11px;border-radius:99px;pointer-events:none}
+.ba .tag.l{left:12px}.ba .tag.r{right:12px}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.fitbox.zoom{display:flex;overflow:auto;cursor:grab;scrollbar-width:thin;scrollbar-color:#6b6b72 transparent}
+.fitbox.zoom>*{flex:none;margin:auto;max-width:none;max-height:none}
+.fitbox.zoom .big{cursor:zoom-out}
+.fitbox.zoom.drag,.fitbox.zoom.drag .big{cursor:grabbing}
+.chip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:99px;padding:6px 8px 6px 16px;font-size:14px;display:flex;gap:10px;align-items:center;white-space:nowrap;max-width:calc(100% - 24px);min-height:36px}
+.chip b{font-weight:600}.chip span{color:var(--grey);overflow:hidden;text-overflow:ellipsis}
+
+/* details */
+.panel{height:100%;padding:18px 24px 24px;display:flex;flex-direction:column;gap:16px;overflow:auto}
+.p-top{display:flex;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px}
+.pill.p-fix{background:var(--blue-soft);color:var(--blue-ink)}
+.pill.keep,.pill.ui,.pill.good{background:var(--page);color:var(--grey)}
+.pill.needs{background:var(--warn-soft);color:var(--warn-ink)}
+h2{font-family:Archivo,system-ui,sans-serif;font-weight:600;font-size:32px;line-height:34px;letter-spacing:-1.3px;overflow-wrap:anywhere}
+h2.long{font-size:24px;line-height:28px;letter-spacing:-.8px}
+.why{color:#3d3d44;font-size:16px;line-height:1.45}
+.spec{background:var(--page);border-radius:16px;font-size:15px;padding:4px 16px;border-collapse:separate;border-spacing:0;width:100%;display:block}
+.spec tbody{display:block}
+.spec tr{display:grid;grid-template-columns:70px 1fr 18px 1fr;gap:6px;padding:11px 0;align-items:center}
+.spec tr+tr{border-top:1px solid #e4e4e4}
+.spec th{font-weight:400;color:var(--grey);text-align:left}
+.spec td.old{text-decoration:line-through;text-decoration-color:#b9b9bf;color:var(--grey)}
+.spec td.to{color:var(--grey)}
+.spec td.new{font-weight:600}
+.spec td{white-space:nowrap}
+.fix{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;border:1.5px solid var(--line);background:#fff;text-align:left;width:100%;cursor:pointer}
+.fix.on{border-color:var(--blue);background:var(--blue-soft)}
+.fix.off{cursor:not-allowed}
+.fix strong{display:block;font-family:Archivo,system-ui,sans-serif;font-weight:600;font-size:18px;letter-spacing:-.4px}
+.fix small{color:var(--grey);font-size:13px;display:block}
+.fix.on small{color:var(--blue-ink)}
+.cant{padding:16px;border-radius:18px;background:var(--warn-soft);color:var(--warn-ink);font-size:15px}
+.field{margin-top:auto;padding-top:16px;display:grid;gap:8px;font-size:13px;color:var(--grey)}
+.name{display:flex;align-items:center;border-radius:12px;background:var(--page);padding:0 14px;color:var(--ink);border:1.5px solid transparent}
+.name:focus-within{border-color:var(--blue);background:#fff}
+.name input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:15px;padding:11px 0;background:none;color:inherit}
+.name input:disabled{color:var(--grey)}
+.name em{font-style:normal;color:var(--grey);font-size:15px}
+.more summary{cursor:pointer;border-radius:6px;width:max-content;padding:2px 0}
+.more ul{list-style:none;margin-top:8px;display:grid;gap:4px}
+.more table{margin-top:8px;border-collapse:collapse;width:100%}
+.more th{text-align:left;font-weight:400;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap}
+.more td{color:var(--ink);padding:3px 0;overflow-wrap:anywhere}
+.more p{margin-top:8px}
+.loading{margin:0;font-size:14px;color:var(--grey)}
+.stage .loading{color:#b9b8bf}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--warn-soft);color:var(--warn-ink);font-weight:600;border-radius:99px;padding:10px 18px;font-size:14px;z-index:5;max-width:calc(100% - 24px)}
+
+@media (max-width:1199px){
+  .app{--l:296px;--r:296px}
+  .stage{padding:60px 20px 52px}
+  .panel{padding:18px 18px 20px}
+  .spec{font-size:14px;padding:4px 12px}
+  .spec tr{grid-template-columns:52px 1fr 14px 1fr}
+}
+@media (max-width:899px){
+  header{padding:12px;gap:10px}
+  .biz{display:none}
+  .word{font-size:20px}
+  .cta{font-size:16px;height:40px;padding:0 16px}
+  .done{width:100%;border-radius:18px;padding:8px 8px 8px 14px}
+  .app{display:block;overflow:auto;padding:0 8px 8px}
+  .left{min-height:100%}
+  .stage,.right,.l-head .ib,.count{display:none}
+  .sheet .left{display:none}
+  .sheet .stage{display:block;height:54dvh;padding:56px 12px 48px}
+  .sheet .right{display:flex;margin-top:8px;overflow:visible}
+  .sheet .panel{height:auto;overflow:visible}
+  .sheet .p-top .ib{display:none}
+  .tb{left:10px;right:10px}
+  .max .stage{display:block;position:fixed;inset:0;height:auto;z-index:4}
+}
+@media (prefers-reduced-motion:reduce){.app{transition:none}}
+</style></head>
+<body>
+<header id="hd">
+  <div class="mark"><span class="dot"></span><span class="word">Asset audit</span></div>
+  <div class="biz" id="biz"></div>
+  <span class="grow"></span>
+  <div id="confirm"></div>
+</header>
+<main class="app" id="app">
+  <aside class="left cardp" aria-label="Images"><div class="l-head" id="lhead"><p class="loading">Loading images…</p></div><div class="list" id="list"></div></aside>
+  <section class="stage" aria-label="Image"><div class="tb" id="tb"></div><div class="fitbox" id="canvas"><p class="loading">Loading images…</p></div><div class="chip" id="chip" hidden></div></section>
+  <aside class="right cardp" aria-label="Details"><div class="panel" id="panel"></div></aside>
+</main>
+<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+<script type="application/json" id="approve-data"><!--APPROVE_DATA--></script>
+<script type="application/json" id="wix-review-data"><!--REVIEW_DATA--></script>
+<script id="approve-logic">
+globalThis.ApproveLogic = {
+  CONFIRM: "confirm",
+  // Mirrors desk_data.clean_name. While typing, a trailing hyphen is kept so "my-" can become "my-hero".
+  cleanName(text, typing) {
+    const s = String(text == null ? "" : text).toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").slice(0, 80);
+    return typing ? s : s.replace(/^-+|-+$/g, "");
+  },
+  fromDocs(docs, auditId) {
+    const out = { choices: {}, confirm: null };
+    for (const d of docs) {
+      const v = d.data;
+      if (!v || v.auditId !== auditId) continue;
+      if (d.id === this.CONFIRM) {
+        if (Array.isArray(v.fixes) && v.names && typeof v.names === "object") out.confirm = { fixes: v.fixes, names: v.names };
+        continue;
+      }
+      const c = {};
+      if (typeof v.fix === "boolean") c.fix = v.fix;
+      if (typeof v.name === "string") c.name = v.name;
+      out.choices[d.id] = c;
+    }
+    return out;
+  },
+  merge(saved, pending) {
+    const out = { ...saved };
+    for (const k of Object.keys(pending)) out[k] = pending[k].value;
+    return out;
+  },
+  // What the page shows: which fixes are on, each image's final file name, and whether a duplicate was numbered.
+  view(rows, choices) {
+    const on = {}, names = {}, clash = {}, seen = new Set();
+    let selected = 0, total = 0;
+    for (const r of rows) {
+      const c = Object.hasOwn(choices, r.key) ? choices[r.key] : {};
+      if (r.status === "fix") { total++; on[r.key] = c.fix !== false; if (on[r.key]) selected++; }
+      if (r.status === "ui") continue;
+      const base = this.cleanName(c.name) || r.name;
+      let name = base, n = 1;
+      while (seen.has(name + "." + r.ext)) name = base + "-" + (++n);
+      seen.add(name + "." + r.ext);
+      names[r.key] = name;
+      clash[r.key] = name !== base;
+    }
+    return { on, names, clash, selected, total };
+  },
+  snapshot(rows, choices) {
+    const v = this.view(rows, choices);
+    return { fixes: rows.filter(r => v.on[r.key]).map(r => r.key), names: v.names };
+  },
+  confirmed(confirm, snap) {
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    return !!confirm && same([...confirm.fixes].sort(), [...snap.fixes].sort())
+      && same(Object.entries(confirm.names).sort(), Object.entries(snap.names).sort());
+  },
+  record(auditId, choice, now) {
+    const out = { auditId };
+    if (typeof choice.fix === "boolean") out.fix = choice.fix;
+    if (choice.name) out.name = choice.name;
+    out.at = now.toISOString();
+    return out;
+  },
+  confirmRecord(auditId, snap, now) {
+    return { auditId, at: now.toISOString(), fixes: snap.fixes, names: snap.names };
+  },
+  label(n) {
+    return n === 0 ? "Confirm, no fixes" : n === 1 ? "Confirm 1 fix" : `Confirm ${n} fixes`;
+  },
+  // The second line of a list row.
+  line(row, on) {
+    if (row.status === "good") return "Nothing to do";
+    if (!row.fix) return row.tag;
+    const action = on ? row.fix.label.charAt(0).toLowerCase() + row.fix.label.slice(1) : "keeping as is";
+    return `${row.tag} · ${action}`;
+  }
+};
+</script>
+<script>
+(() => {
+  const L = globalThis.ApproveLogic;
+  const D = JSON.parse(document.getElementById("approve-data").textContent);
+  const ROWS = D.rows, BY = Object.fromEntries(ROWS.map(r => [r.key, r]));
+  const GROUPS = [["needs", "Needs you"], ["fix", "Claude will fix"], ["good", "Good"], ["ui", "Wix icons"]];
+  const SAVE_ERROR = "Couldn't save. Try again.";
+  const small = matchMedia("(max-width:899px)");
+  const $ = id => document.getElementById(id);
+  // saved: last snapshot; pending: optimistic changes not yet acknowledged, {key: {value, seq}}
+  const S = { db: null, mode: "loading", saved: {}, pending: {}, busy: {}, seq: 0, confirm: null, confirming: false, error: "", copied: false,
+    cur: ROWS.length ? ROWS[0].key : "", lc: false, rc: false, max: false, sheet: false, ui: false, more: false, zoom: false, bg: {}, ba: 50 };
+
+  const el = (tag, props = {}, kids = [], attrs = {}) => {
+    const n = Object.assign(document.createElement(tag), props);
+    for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v);
+    n.append(...[].concat(kids).filter(Boolean));
+    return n;
+  };
+  const img = (src, alt, cls = "") => {
+    const n = el("img", { alt, className: cls, draggable: false });
+    if (typeof src === "string" && src.startsWith("data:image/")) n.src = src;
+    return n;
+  };
+  const sigs = {};
+  const paint = (id, sig, build) => {
+    const s = JSON.stringify(sig);
+    if (sigs[id] === s) return false;
+    sigs[id] = s;
+    $(id).replaceChildren(...[].concat(build()).filter(Boolean));
+    return true;
+  };
+
+  const choices = () => L.merge(S.saved, S.pending);
+  const canWrite = () => S.mode === "ready";
+  const visible = () => ROWS.filter(r => r.status !== "ui" || S.ui);
+  // Art that could vanish into the dark stage (transparent or vector, and not mostly light) starts on light.
+  const backdrop = r => S.bg[r.key] || ((r.alpha || r.vector) && !r.light ? "light" : "dark");
+  const baseName = (r, ch) => L.cleanName((ch[r.key] || {}).name) || r.name;
+
+  /* ---- actions ---- */
+  function go(key) {
+    if (S.cur !== key) { S.cur = key; S.zoom = false; S.ba = 50; }
+    if (small.matches) S.sheet = true;
+    render();
+  }
+  function move(step) {
+    const v = visible(), i = v.findIndex(r => r.key === S.cur);
+    if (v.length) go(v[(i + step + v.length) % v.length].key);
+  }
+  function setMax(on) {
+    S.max = on;
+    if (!on) S.zoom = false;
+    try {
+      const root = document.documentElement;
+      if (on && root.requestFullscreen) Promise.resolve(root.requestFullscreen()).catch(() => {});
+      else if (!on && document.fullscreenElement && document.exitFullscreen) Promise.resolve(document.exitFullscreen()).catch(() => {});
+    } catch (e) { /* the in-page maximize still applies */ }
+    render();
+  }
+  function choose(key, patch) {
+    if (!canWrite()) return;
+    const value = { ...(choices()[key] || {}), ...patch };
+    if (!value.name || value.name === BY[key].name) delete value.name;
+    S.pending[key] = { value, seq: ++S.seq };
+    S.error = "";
+    render();
+    flush(key);
+  }
+  // One write at a time per doc. A newer choice made meanwhile is written next.
+  async function flush(key) {
+    if (S.busy[key]) return;
+    S.busy[key] = true;
+    try {
+      while (S.pending[key]) {
+        const p = S.pending[key];
+        await S.db.doc("decisions/" + key).set(L.record(D.auditId, p.value, new Date()));
+        if (S.pending[key] === p) { S.saved[key] = p.value; delete S.pending[key]; }
+      }
+    } catch (e) {
+      delete S.pending[key];
+      S.error = SAVE_ERROR;
+    }
+    S.busy[key] = false;
+    render();
+  }
+  function selectAll() {
+    const v = L.view(ROWS, choices()), target = v.selected !== v.total;
+    for (const r of ROWS) if (r.status === "fix" && v.on[r.key] !== target) choose(r.key, { fix: target });
+  }
+  function rename(key, raw) {
+    const name = L.cleanName(raw), now = (choices()[key] || {}).name || "";
+    const next = name && name !== BY[key].name ? name : "";
+    if (next === now) { delete sigs.panel; render(); return; }
+    choose(key, { name: next });
+  }
+  async function confirm() {
+    if (!canWrite() || S.confirming) return;
+    const snap = L.snapshot(ROWS, choices());
+    S.confirming = true; S.error = ""; S.copied = false;
+    render();
+    try {
+      await S.db.doc("decisions/" + L.CONFIRM).set(L.confirmRecord(D.auditId, snap, new Date()));
+      S.confirm = snap;
+    } catch (e) { S.error = SAVE_ERROR; }
+    S.confirming = false;
+    render();
+  }
+  function copyPhrase() {
+    try {
+      navigator.clipboard.writeText("apply my fixes").then(() => { S.copied = true; render(); }, () => { S.error = "Couldn't copy. Type: apply my fixes"; render(); });
+    } catch (e) { S.error = "Couldn't copy. Type: apply my fixes"; render(); }
+  }
+
+  /* ---- parts ---- */
+  function header(v, isConfirmed) {
+    if (isConfirmed) {
+      const text = el("span", {}, [el("b", { textContent: "Confirmed." }), canWrite() ? " Now tell Claude: apply my fixes" : ""]);
+      return el("div", { className: "done" }, [text, canWrite() && el("button", { type: "button", className: "copy", textContent: S.copied ? "Copied" : "Copy", onclick: copyPhrase }, [], { "data-f": "copy" })]);
+    }
+    return el("button", { type: "button", className: "cta", textContent: L.label(v.selected) + " →", disabled: !canWrite() || S.confirming, onclick: confirm }, [], { "data-f": "confirm" });
+  }
+  function listHead(v, lc) {
+    const needs = ROWS.filter(r => r.status === "needs").length;
+    const note = S.mode === "viewer" ? "Only the owner can change these choices." : S.mode === "offline" ? "Open this link in Claude to save your choices."
+      : S.mode === "unloaded" ? "Couldn't load your saved choices. Reload the page." : "";
+    const title = v.total ? el("h1", {}, [`${v.selected} of ${v.total} ${v.total === 1 ? "fix" : "fixes"} `, el("i", { textContent: "selected" })])
+      : el("h1", {}, ["Nothing to ", el("i", { textContent: "fix" })]);
+    return [
+      el("div", { className: "t" }, [
+        el("span", { className: "eyebrow", textContent: `{${ROWS.length} ${ROWS.length === 1 ? "image" : "images"} checked}` }),
+        el("button", { type: "button", className: "ib", textContent: lc ? "»" : "«", title: lc ? "Show the list" : "Collapse the list", onclick: () => { S.lc = !S.lc; render(); } }, [], { "aria-expanded": String(!lc), "data-f": "lc" })
+      ]),
+      title,
+      el("div", { className: "row" }, [
+        v.total > 0 && el("button", { type: "button", className: "link", textContent: v.selected === v.total ? "Clear all" : "Select all", disabled: !canWrite(), onclick: selectAll }, [], { "data-f": "all" }),
+        v.total > 0 && needs > 0 && el("span", { textContent: "·" }),
+        needs > 0 && el("span", { textContent: `${needs} ${needs === 1 ? "needs" : "need"} you` })
+      ]),
+      note && el("p", { className: "note", textContent: note })
+    ];
+  }
+  function item(r, v) {
+    const on = !!v.on[r.key];
+    const thumb = el("span", { className: "th" + (r.vector ? " pad" : "") + ((r.alpha || r.vector) && r.light ? " dk" : "") + (r.status === "needs" ? " needs" : on ? " on" : "") }, [img(r.thumb, "")]);
+    const text = el("span", { className: "tx" }, [el("b", { textContent: r.label }), el("span", { textContent: L.line(r, on) })]);
+    const open = el("button", { type: "button", className: "go", title: r.label, onclick: () => go(r.key) }, [thumb, text], { "aria-current": r.key === S.cur ? "true" : null, "data-f": "go:" + r.key });
+    const side = r.status === "fix"
+      ? el("input", { type: "checkbox", className: "ck", checked: on, disabled: !canWrite(), onchange: e => choose(r.key, { fix: e.target.checked }) }, [], { "aria-label": "Fix " + r.label, "data-f": "ck:" + r.key })
+      : r.status === "needs" ? el("span", { className: "flag", textContent: "!", title: "Needs you" }) : null;
+    return el("div", { className: "item" + (r.key === S.cur ? " cur" : "") }, [open, side]);
+  }
+  function list(v) {
+    const out = [];
+    for (const [status, title] of GROUPS) {
+      const rows = ROWS.filter(r => r.status === status);
+      if (!rows.length) continue;
+      if (status === "ui") {
+        out.push(el("button", { type: "button", className: "grp", onclick: () => { S.ui = !S.ui; if (!S.ui && BY[S.cur] && BY[S.cur].status === "ui") S.cur = ROWS[0].key; render(); } },
+          [title, el("span", { textContent: `${rows.length} · nothing to do ${S.ui ? "▾" : "▸"}` })], { "aria-expanded": String(S.ui), "data-f": "ui" }));
+        if (!S.ui) continue;
+      } else out.push(el("div", { className: "grp" }, [title, el("span", { textContent: String(rows.length) })]));
+      out.push(...rows.map(r => item(r, v)));
+    }
+    return out;
+  }
+  function toolbar(r, lc, rc, sm) {
+    const v = visible(), i = v.indexOf(r);
+    const btn = (text, title, f, onclick, pressed) => el("button", { type: "button", className: "db", textContent: text, title, onclick }, [], { "aria-label": title, "aria-pressed": pressed === undefined ? null : String(pressed), "data-f": "tb:" + f });
+    const swatch = name => el("button", { type: "button", className: "sw " + name, title: name.charAt(0).toUpperCase() + name.slice(1) + " backdrop", onclick: () => { S.bg[r.key] = name; render(); } },
+      [el("i")], { "aria-pressed": String(backdrop(r) === name), "aria-label": name + " backdrop", "data-f": "bg:" + name });
+    return [
+      sm && !S.max ? btn("✕", "Close", "close", () => { S.sheet = false; render(); })
+        : (lc || S.max) && btn("☰ List", "Show the list", "list", () => { if (S.max) setMax(false); S.lc = false; S.sheet = false; render(); }),
+      el("span", { className: "count", textContent: `${i + 1} of ${v.length}` }),
+      el("span", { className: "grow" }),
+      btn("‹", "Previous image", "prev", () => move(-1)),
+      btn("›", "Next image", "next", () => move(1)),
+      (r.alpha || r.vector) && el("span", { className: "seg" }, ["dark", "light", "check"].map(swatch), { role: "group", "aria-label": "Backdrop" }),
+      r.image && btn(S.zoom ? "Fit" : "1:1", S.zoom ? "Fit to the space" : "Show at full size", "zoom", () => { S.zoom = !S.zoom; render(); }, S.zoom),
+      btn(S.max ? "⤡ Exit" : sm ? "⤢" : "⤢ Maximize", S.max ? "Exit" : "Maximize", "max", () => setMax(!S.max)),
+      rc && !S.max && btn("Details", "Show the details", "details", () => { S.rc = false; render(); })
+    ];
+  }
+  function slide(box) {
+    box.querySelector(".before").style.clipPath = `inset(0 ${100 - S.ba}% 0 0)`;
+    box.querySelector(".after").style.clipPath = `inset(0 0 0 ${S.ba}%)`;
+    box.querySelector(".bar").style.left = S.ba + "%";
+  }
+  function canvas(r) {
+    if (!r.image) return el("p", { className: "none", textContent: "No preview for this image." });
+    if (r.after) {
+      const width = r.rows[0] || ["", "", ""];
+      const range = el("input", { type: "range", min: 0, max: 100, step: 1, value: S.ba, oninput: e => { S.ba = Number(e.target.value); slide(e.target.parentNode); } }, [], { "aria-label": "Compare now and after", "data-f": "ba" });
+      const box = el("div", { className: "ba" }, [img(r.after.image, "After: " + r.label, "after"), img(r.image, "", "before"), el("span", { className: "bar" }),
+        el("span", { className: "tag l", textContent: "Now · " + width[1] }), el("span", { className: "tag r", textContent: "After · " + width[2] }), range]);
+      box.style.setProperty("--ar", String(r.after.size[0] / r.after.size[1]));
+      if (S.zoom) box.style.width = r.after.size[0] + "px";
+      slide(box);
+      return box;
+    }
+    const picture = img(r.image, r.label, "big" + (r.vector ? " vec" : ""));
+    if (S.zoom) { picture.style.width = r.size[0] + "px"; picture.style.height = r.size[1] + "px"; }
+    return picture;
+  }
+  function chip(r, on) {
+    return [el("b", { textContent: r.tag }), r.fix && el("span", { textContent: r.fix.label }),
+      r.fix && el("input", { type: "checkbox", className: "ck", checked: on, disabled: !canWrite(), onchange: e => choose(r.key, { fix: e.target.checked }) }, [], { "aria-label": "Fix " + r.label, "data-f": "chip" })];
+  }
+  function panel(r, v, ch) {
+    const on = !!v.on[r.key];
+    const [cls, text] = r.status === "fix" ? (on ? ["p-fix", "Claude will fix this"] : ["keep", "Keeping as is"])
+      : r.status === "needs" ? ["needs", "Needs you"] : r.status === "good" ? ["good", "Good"] : ["ui", "Nothing to do"];
+    const out = [
+      el("div", { className: "p-top" }, [el("span", { className: "pill " + cls, textContent: text }), el("span", { className: "grow" }),
+        el("button", { type: "button", className: "ib", textContent: "»", title: "Hide the details", onclick: () => { S.rc = true; render(); } }, [], { "aria-label": "Hide the details", "data-f": "rc" })]),
+      el("h2", { className: r.head[0].length + r.head[1].length > 44 ? "long" : "" }, [r.head[0], r.head[1] && el("i", { textContent: r.head[1] })]),
+      r.why && el("p", { className: "why", textContent: r.why })
+    ];
+    if (r.rows.length) out.push(el("table", { className: "spec" }, [
+      el("thead", { className: "vh" }, [el("tr", {}, ["What", "Now", "", "After"].map(t => el("th", { textContent: t })))]),
+      el("tbody", {}, r.rows.map(([what, now, after]) => el("tr", {}, [el("th", { textContent: what }, [], { scope: "row" }), el("td", { className: "old", textContent: now }),
+        el("td", { className: "to", textContent: "→" }, [], { "aria-hidden": "true" }), el("td", { className: "new", textContent: after })])))
+    ]));
+    if (r.fix) out.push(el("label", { className: "fix" + (on ? " on" : "") + (canWrite() ? "" : " off") }, [
+      el("input", { type: "checkbox", className: "ck", checked: on, disabled: !canWrite(), onchange: e => choose(r.key, { fix: e.target.checked }) }, [], { "data-f": "fix" }),
+      el("span", {}, [el("strong", { textContent: r.fix.label }), el("small", { textContent: r.fix.sub })])
+    ]));
+    else if (r.cant) out.push(el("div", { className: "cant", textContent: r.cant }));
+    const field = el("div", { className: "field" });
+    if (r.status !== "ui") {
+      const input = el("input", { id: "fn", value: baseName(r, ch), spellcheck: false, autocomplete: "off", disabled: !canWrite(),
+        oninput: e => { const t = L.cleanName(e.target.value, true); if (t !== e.target.value) e.target.value = t; },
+        onchange: e => { const raw = e.target.value; setTimeout(() => rename(r.key, raw), 0); } }, [], { "data-f": "name" });
+      field.append(el("label", { htmlFor: "fn", textContent: "File name" }), el("div", { className: "name" }, [input, el("em", { textContent: "." + r.ext })]));
+      if (v.clash[r.key]) field.append(el("span", { textContent: `Another image has this name. This one will be saved as ${v.names[r.key]}.${r.ext}.` }));
+    }
+    const more = r.more, extra = [];
+    if (more.places.length) extra.push(el("p", { textContent: "Used on" }), el("ul", {}, more.places.map(p => el("li", { textContent: p }))));
+    if (more.facts.length) extra.push(el("table", {}, [el("tbody", {}, more.facts.map(([k, val]) => el("tr", {}, [el("th", { textContent: k }, [], { scope: "row" }), el("td", { textContent: val })])))]));
+    extra.push(...r.notes.map(n => el("p", { textContent: n })));
+    if (extra.length) field.append(el("details", { className: "more", open: S.more, ontoggle: e => { S.more = e.target.open; } }, [el("summary", { textContent: "More" }, [], { "data-f": "more" }), ...extra]));
+    if (field.childNodes.length) out.push(field);
+    return out;
+  }
+
+  /* ---- render ---- */
+  let lastCur = null;
+  function render() {
+    const active = document.activeElement, focus = active && active.dataset ? active.dataset.f : "";
+    const ch = choices(), v = L.view(ROWS, ch), r = BY[S.cur], sm = small.matches;
+    const lc = S.lc && !sm && !S.max, rc = S.rc && !sm;
+    const isConfirmed = L.confirmed(S.confirm, L.snapshot(ROWS, ch));
+    document.body.className = [S.max && "max", S.sheet && sm && "sheet"].filter(Boolean).join(" ");
+    $("app").className = "app" + (lc ? " lc" : "") + (rc ? " rc" : "");
+    paint("biz", [D.title], () => [el("i", { textContent: D.title.charAt(0).toUpperCase() }), el("span", { textContent: D.title })]);
+    paint("confirm", [S.mode, v.selected, isConfirmed, S.confirming, S.copied], () => header(v, isConfirmed));
+    paint("lhead", [v.selected, v.total, lc, S.mode], () => listHead(v, lc));
+    paint("list", [S.cur, v.on, S.ui, S.mode], () => list(v));
+    if (r) {
+      paint("tb", [S.cur, visible().length, lc, rc, sm, S.max, S.zoom, backdrop(r)], () => toolbar(r, lc, rc, sm));
+      const box = $("canvas");
+      box.className = "fitbox bg-" + backdrop(r) + (S.zoom ? " zoom" : "");
+      if (paint("canvas", [S.cur, S.zoom], () => canvas(r)) && S.zoom) {
+        box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+        box.scrollTop = (box.scrollHeight - box.clientHeight) / 2;
+      }
+      $("chip").hidden = !(rc || S.max);
+      paint("chip", [S.cur, v.on[S.cur], S.mode], () => chip(r, !!v.on[r.key]));
+      paint("panel", [S.cur, v.on[S.cur], baseName(r, ch), v.names[S.cur], S.mode], () => panel(r, v, ch));
+    }
+    const toast = $("toast");
+    toast.hidden = !S.error;
+    if (toast.textContent !== S.error) toast.textContent = S.error;
+    if (focus && !document.contains(active)) {
+      const again = document.querySelector(`[data-f="${focus}"]`);
+      if (again) again.focus();
+    }
+    if (lastCur !== S.cur) {
+      lastCur = S.cur;
+      const row = document.querySelector(".item.cur");
+      if (row) row.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  /* ---- input ---- */
+  const box = $("canvas");
+  let drag = null;
+  box.addEventListener("pointerdown", e => {
+    if (!S.zoom || e.pointerType !== "mouse" || e.target.matches("input")) return;
+    drag = { x: e.clientX, y: e.clientY, left: box.scrollLeft, top: box.scrollTop, moved: false };
+  });
+  window.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; box.classList.add("drag"); }
+    box.scrollLeft = drag.left - dx;
+    box.scrollTop = drag.top - dy;
+  });
+  window.addEventListener("pointerup", () => { box.classList.remove("drag"); setTimeout(() => { drag = null; }, 0); });
+  box.addEventListener("click", e => {
+    if (!e.target.matches("img.big") || (drag && drag.moved)) return;
+    S.zoom = !S.zoom;
+    render();
+  });
+  document.addEventListener("keydown", e => {
+    const t = e.target, tag = t.tagName, type = t.type;
+    if (tag === "INPUT" && type !== "checkbox" && type !== "range") {
+      if (e.key === "Enter") t.blur();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k.startsWith("Arrow")) {
+      if (type === "range") return;
+      move(k === "ArrowDown" || k === "ArrowRight" ? 1 : -1);
+    } else if (k === " ") {
+      if (tag === "BUTTON" || tag === "INPUT" || tag === "SUMMARY") return;
+      const r = BY[S.cur];
+      if (!r || !r.fix) return;
+      choose(r.key, { fix: !L.view(ROWS, choices()).on[r.key] });
+    } else if (k === "f" || k === "F") setMax(!S.max);
+    else if (k === "Escape") {
+      if (S.zoom) S.zoom = false; else if (S.max) { setMax(false); return; } else if (S.sheet) S.sheet = false; else return;
+      render();
+    } else if (k === "[") { S.lc = !S.lc; render(); }
+    else if (k === "]") { S.rc = !S.rc; render(); }
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && S.max) { S.max = false; S.zoom = false; render(); } });
+  small.addEventListener("change", render);
+
+  /* ---- data ---- */
+  render();
+  const C = globalThis.claude;
+  const use = name => (C && typeof C.use === "function" ? Promise.resolve(C.use(name)).catch(() => null) : Promise.resolve(null));
+  Promise.all([use("db"), use("user")]).then(async ([db, user]) => {
+    if (!db) { S.mode = "offline"; render(); return; }
+    let can = false;
+    try { can = (await (user ? user.canEdit() : undefined)) ?? false; } catch (e) { can = false; }
+    S.db = db;
+    const ready = () => { S.mode = can ? "ready" : "viewer"; render(); };
+    // Without the saved choices nothing is writable: a write would overwrite a saved doc. A later snapshot unlocks the page.
+    const unloaded = () => { S.mode = "unloaded"; render(); };
+    const timer = setTimeout(unloaded, 10000);
+    db.collection("decisions").onSnapshot(snap => {
+      clearTimeout(timer);
+      const got = L.fromDocs(snap.docs.map(d => ({ id: d.id, data: d.data() })), D.auditId);
+      S.saved = got.choices;
+      S.confirm = got.confirm;
+      ready();
+    }, () => { clearTimeout(timer); unloaded(); });
+  });
+})();
+</script>
+</body></html>

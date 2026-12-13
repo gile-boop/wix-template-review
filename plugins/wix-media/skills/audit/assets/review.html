@@ -1,0 +1,210 @@
+<div id="wix-asset-review" aria-label="Template asset review">
+  <header class="ar-header"><h1></h1><span class="ar-progress" aria-live="polite"></span></header>
+  <nav class="ar-tabs" aria-label="Review categories"></nav>
+  <section class="ar-stage" aria-label="Asset gallery"></section>
+  <dialog aria-label="Image review"><div class="ar-dialog-body"></div></dialog>
+  <button type="button" class="ar-download ar-choice">Download selections</button>
+  <details class="ar-inventory"><summary>Audit coverage</summary><div></div></details>
+</div>
+<style>
+#wix-asset-review{font:15px/1.4 "Wix Madefor Text","Helvetica Neue",Arial,sans-serif;color:#202127;background:#f6f6f4;padding:clamp(12px,3vw,30px);max-width:1100px;margin:auto;box-sizing:border-box;color-scheme:light}
+#wix-asset-review *{box-sizing:border-box}#wix-asset-review [hidden]{display:none!important}
+#wix-asset-review :is(h1,h2,p){margin:0}#wix-asset-review h1{font-size:clamp(25px,4vw,40px);letter-spacing:-.045em}#wix-asset-review h2{font-size:17px;line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
+#wix-asset-review :is(button,summary,textarea){font:inherit}#wix-asset-review button,#wix-asset-review summary{cursor:pointer}#wix-asset-review button{background:transparent;border:0;color:inherit}#wix-asset-review :focus-visible{outline:3px solid #3158dc;outline-offset:2px}
+#wix-asset-review .ar-header,#wix-asset-review .ar-dialog-head{display:flex;gap:12px;align-items:center;justify-content:space-between}
+#wix-asset-review .ar-progress,#wix-asset-review .ar-size{color:#56595f;font-size:13px}#wix-asset-review .ar-progress{white-space:nowrap}
+#wix-asset-review .ar-tabs,#wix-asset-review .ar-actions{display:flex;gap:5px;flex-wrap:wrap}#wix-asset-review .ar-tabs{margin:14px 0}#wix-asset-review .ar-tabs button,#wix-asset-review .ar-choice,#wix-asset-review .ar-close{padding:7px 11px;background:#ececee;border-radius:8px;font-size:13px}#wix-asset-review button[aria-pressed=true]{background:#2349c7;color:white}#wix-asset-review button:disabled{opacity:.48}
+#wix-asset-review .ar-stage{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:12px;align-items:start}
+#wix-asset-review .ar-card{border-radius:14px;overflow:hidden;background:white;min-width:0}#wix-asset-review .ar-thumb{display:grid;place-items:center;width:100%;padding:0;background:#e9e9e8;cursor:zoom-in}
+#wix-asset-review .ar-thumb img{width:100%;height:168px;object-fit:contain;display:block}#wix-asset-review .logo{background:#90959d}
+#wix-asset-review .ar-caption{display:grid;gap:7px;padding:12px}#wix-asset-review .ar-tag{border-radius:20px;padding:3px 8px;background:#ecf0ff;color:#254197;font-size:12px;justify-self:start}
+#wix-asset-review .ar-actions{margin-top:3px}#wix-asset-review .ar-text-button{justify-self:start;color:#28489b;text-decoration:underline}#wix-asset-review details{margin:12px 0 0;font-size:14px}#wix-asset-review .ar-inventory{margin-top:18px}#wix-asset-review a{color:#264cad}
+#wix-asset-review dialog{border:0;border-radius:16px;padding:0;color:#202127;max-width:min(96vw,980px);width:920px;max-height:94vh;overflow:auto}#wix-asset-review dialog::backdrop{background:#131621b5}#wix-asset-review .ar-dialog-body{padding:16px;overflow-wrap:anywhere}#wix-asset-review .ar-dialog-head{position:sticky;top:0;background:white;padding:6px 0}#wix-asset-review .ar-expanded{display:block;width:100%;height:min(57vh,680px);object-fit:contain;background:#e9e9e8;margin:10px auto}#wix-asset-review .ar-expanded.logo{background:#90959d}
+#wix-asset-review .ar-recommendation{font-size:18px;margin:10px 0}#wix-asset-review dialog details a{display:block;margin-top:6px}#wix-asset-review textarea{width:100%;min-height:70px;display:block;margin:8px 0}
+@media(max-width:480px){#wix-asset-review .ar-stage{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#wix-asset-review .ar-thumb img{height:126px}#wix-asset-review .ar-caption{padding:8px}#wix-asset-review h2{font-size:15px}#wix-asset-review .ar-choice{padding:7px;font-size:12px}}
+</style>
+<script type="application/json" id="wix-review-data"><!--AUDIT_DATA--></script>
+<script>
+(()=>{
+'use strict';
+const root=document.getElementById('wix-asset-review');
+const audit=JSON.parse(document.getElementById('wix-review-data').textContent);
+const find=s=>root.querySelector(s);
+const groups={
+ fix:audit.cards.filter(a=>a.group==='fix').sort((a,b)=>Number(b.findings.some(f=>f.code==='small'))-Number(a.findings.some(f=>f.code==='small'))),
+ decision:audit.cards.filter(a=>a.group==='decision'),inventory:audit.cards.filter(a=>a.group==='inventory')
+};
+const names={fix:'Fixes',decision:'Questions',inventory:'Other assets'};
+const keys=Object.keys(groups);
+const storageKey='wix-template-review-v3/'+audit.id;
+const approve='Approve asset as is',suggest='Use suggested fix',custom='Custom request';
+let view=keys.find(k=>groups[k].length)||'fix',position={fix:0,decision:0,inventory:0};
+let answers={},requests={},drafts={},revision=0;
+const host=window.openai;
+function element(tag,content,cls){
+ const e=document.createElement(tag);if(content)e.textContent=content;if(cls)e.className=cls;return e;
+}
+function button(text,fn,cls){const b=element('button',text,cls);b.type='button';b.onclick=fn;return b}
+function link(url,label){
+ try{if(!['https:','http:'].includes(new URL(url).protocol))return element('span',label)}catch{return element('span',label)}
+ const a=element('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+function image(a){const img=element('img');img.alt=a.label;img.src=a.image;return img}
+function normalize(value){
+ return ['Keep this version','Yes, keep it','Keep after review'].includes(value)?approve:value;
+}
+function choices(a){
+ if(a.group==='fix')return [suggest];
+ return a.choices.filter(v=>normalize(v)!==approve);
+}
+function restore(state){
+ if(state?.id!==audit.id)return;
+ answers={};requests={};drafts={};
+ for(const a of audit.cards){
+  const k=a.key,value=normalize(state.answers?.[k]),message=state.requests?.[k];
+  if(value===custom&&typeof message==='string'&&message.trim()){answers[k]=custom;requests[k]=message}
+  else if(value===approve||choices(a).includes(value))answers[k]=value;
+  if(typeof state.drafts?.[k]==='string')drafts[k]=state.drafts[k];
+ }
+ if(keys.includes(state.view)&&groups[state.view].length)view=state.view;
+ for(const k of keys){const i=state.position?.[k];if(Number.isInteger(i)&&i>=0&&i<groups[k].length)position[k]=i}
+ revision=Number(state.revision)||0;
+}
+function snapshot(){return {id:audit.id,revision,answers,requests,drafts,view,position}}
+function saveLocal(){
+ try{localStorage.setItem(storageKey,JSON.stringify(snapshot()))}catch{}
+}
+function save(){
+ revision=Math.max(Date.now(),revision+1);
+ saveLocal();
+ host?.setWidgetState?.({modelContent:{id:audit.id,template:audit.title,revision,answers:{...answers},requests:{...requests}},
+                        privateContent:{view,position:{...position},drafts:{...drafts}}})?.catch(()=>{});
+}
+find('.ar-download').onclick=()=>{
+ const data={id:audit.id,template:audit.title,revision,answers,requests};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='wix-selections-'+audit.id+'.json';
+ root.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+function hostState(s){return Object.assign({},s?.modelContent,s?.privateContent)}
+restore({id:audit.id,...audit.prior});
+try{
+ const saved=localStorage.getItem(storageKey)||localStorage.getItem('wix-template-review-v2/'+audit.id);
+ if(saved){const state=JSON.parse(saved);if((Number(state.revision)||0)>=revision)restore(state)}
+}catch{}
+const initial=hostState(host?.widgetState);
+if(initial.id===audit.id&&(Number(initial.revision)||0)>=revision)restore(initial);
+const grid=find('.ar-stage'),modal=find('dialog'),dialogBody=find('.ar-dialog-body');
+let opened=null;
+function setDecision(a,value){
+ if(value===custom){
+  const message=drafts[a.key]??requests[a.key]??'';
+  if(!message.trim())return;
+  requests[a.key]=message;
+ }else delete requests[a.key];
+ if(value===suggest&&answers[a.key]===suggest)delete answers[a.key];
+ else answers[a.key]=value;
+ save();
+ refresh();
+}
+function decisionButton(a,value){
+ const b=button('',()=>setDecision(a,value),'ar-choice');
+ b.dataset.asset=a.key;b.dataset.value=value;
+ return b;
+}
+function refresh(){
+ const count=groups.fix.filter(a=>answers[a.key]===suggest).length;
+ find('.ar-progress').textContent=count+' selected';
+ root.querySelectorAll('button[data-value]').forEach(b=>{
+  const chosen=answers[b.dataset.asset]===b.dataset.value;
+  const value=b.dataset.value;
+  b.textContent=value===suggest?(chosen?'✓ Fix':'Fix'):value;
+  b.setAttribute('aria-pressed',String(chosen));
+ });
+ grid.querySelectorAll('[data-status]').forEach(e=>{
+  const value=answers[e.dataset.status];
+  e.textContent=value===custom?'Custom request saved':value&&![approve,suggest].includes(value)?value:'';
+  e.hidden=!e.textContent;
+ });
+}
+function openAsset(a){
+ opened=a;dialogBody.replaceChildren();
+ const close=button('Close',()=>modal.close(),'ar-close');
+ const top=element('header','','ar-dialog-head');if(a.tag)top.append(element('span',a.tag,'ar-tag'));top.append(close);
+ dialogBody.append(top);
+ if(a.image){
+  const img=image(a);img.className='ar-expanded'+(a.category==='Logo'?' logo':'');
+  dialogBody.append(img);
+ }
+ if(a.group==='decision')dialogBody.append(element('p',a.question,'ar-recommendation'));
+ const actions=element('div','','ar-actions');
+ choices(a).forEach(value=>actions.append(decisionButton(a,value)));
+ dialogBody.append(actions);
+ const evidence=element('details');evidence.append(element('summary','Asset details'));
+ if(a.group==='fix')evidence.append(element('p',a.action));
+ const list=element('ul');
+ for(const f of a.findings)list.append(element('li',f.evidence+' '+f.fix));
+ if(list.childElementCount)evidence.append(list);
+ if(a.note)evidence.append(element('p',a.note));
+ if(a.source)evidence.append(link(a.source,'Open full-resolution source'));
+ dialogBody.append(evidence);
+ const customText=element('textarea');customText.setAttribute('aria-label','Request for '+a.label);
+ customText.value=drafts[a.key]??requests[a.key]??'';
+ const editor=element('details');const summary=element('summary',requests[a.key]?'Edit request':'Other request');
+ const submit=button('Save request',()=>{
+  drafts[a.key]=customText.value;setDecision(a,custom);summary.textContent='Edit request';editor.open=false;
+  notice.textContent='Custom request saved';
+ },'ar-choice');
+ submit.disabled=!customText.value.trim();
+ customText.oninput=()=>{drafts[a.key]=customText.value;submit.disabled=!customText.value.trim();saveLocal()};
+ customText.onchange=save;
+ const notice=element('p',answers[a.key]===custom?'Custom request saved':'');notice.setAttribute('aria-live','polite');
+ editor.append(summary,customText,submit);dialogBody.append(editor,notice);
+ if(!modal.open)modal.showModal();
+ refresh();
+}
+function draw(){
+ const tabs=find('.ar-tabs');tabs.replaceChildren();grid.replaceChildren();
+ for(const k of keys){
+  const b=button(names[k]+'  '+groups[k].length,()=>{view=k;save();draw();find('.ar-tabs [aria-pressed=true]').focus()});
+  b.setAttribute('aria-pressed',String(k===view));b.disabled=!groups[k].length;tabs.append(b);
+ }
+ for(const a of groups[view]){
+  const card=element('article','','ar-card');card.setAttribute('aria-label',a.label);
+  const photo=button('',()=>openAsset(a),'ar-thumb'+(a.category==='Logo'?' logo':''));
+  photo.setAttribute('aria-label','Enlarge '+a.label);
+  if(a.image)photo.append(image(a));else photo.append(element('span','Preview unavailable'));
+  const content=element('div','','ar-caption');
+  if(a.tag)content.append(element('span',a.tag,'ar-tag'));
+  const actions=element('div','','ar-actions');
+  if(a.group==='fix')actions.append(decisionButton(a,suggest));
+  if(actions.childElementCount)content.append(actions);
+  if(a.group==='decision')content.append(button('Review',()=>openAsset(a),'ar-text-button'));
+  const status=element('p','','ar-size');status.dataset.status=a.key;content.append(status);
+  card.append(photo,content);grid.append(card);
+ }
+ refresh();
+}
+modal.addEventListener('close',()=>{opened=null;dialogBody.replaceChildren()});
+function coverage(){
+ const out=find('.ar-inventory > div');
+ const successes=audit.pages.filter(p=>!p.error).length, routes=new Set(audit.pages.map(p=>p.url)).size;
+ if(audit.selection)out.append(element('p',audit.selection));
+ out.append(element('p',routes+' public routes · '+successes+' of '+audit.pages.length+' viewport checks completed · '+audit.pending.length+' routes pending.'));
+ out.append(element('p',audit.qa+' Private editor assets and interaction-only states may require a separate check.'));
+ const d=element('details'),ul=element('ul');d.append(element('summary','Inspected pages'));
+ for(const p of audit.pages){const li=element('li');li.append(link(p.url,p.page),document.createTextNode(' · '+p.mode+' · '+(p.error||'scanned')+(p.limited?' · scroll limit':'')+(p.frames?' · embedded frame present':'')));ul.append(li)}
+ for(const u of audit.pending){const li=element('li','Pending · ');li.append(link(u,u));ul.append(li)}
+ d.append(ul);out.append(d,link(audit.viewer,'Template viewer'),document.createTextNode(' · '),link('https://docs.google.com/presentation/d/1Q13TRkecTYTmXJYbW1bZZ069cmLjpkzfpCc0uDRLLWo/edit','Wix Media Assets Guide'))
+}
+find('h1').textContent=audit.title;
+coverage();draw();
+window.addEventListener('openai:set_globals',event=>{
+ const s=hostState(event.detail?.globals?.widgetState);if(s.id!==audit.id)return;
+ if((Number(s.revision)||0)<=revision)return;
+ restore(s);draw();if(opened)openAsset(opened)
+});
+})();
+</script>
