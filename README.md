@@ -1,6 +1,6 @@
 # Wix template asset review for Claude Code
 
-Checks every image and SVG in a Wix template against the Wix Media Assets Guide, shows them on a review page, and exports the fixes you approve as a ZIP.
+Checks every image and SVG in a Wix template against the Wix Media Assets Guide, shows them on a review page with the fixes already made, and gives you the ones you keep as a ZIP.
 
 ## Install
 
@@ -24,16 +24,15 @@ The plugin is installed on your computer, not in a Claude workspace, so it stays
 
 1. Open Claude Code in your design project folder.
 2. Type `/wix-media:audit` followed by the template's viewer link (an editor link works too).
-3. Open the review page Claude gives you. Every fix Claude can make is already ticked:
-   - **Claude will fix:** photos enlarged, converted to JPEG or set to 72 dpi; SVGs moved to a 200 × 200 artboard with the art 160 wide and centered. Drag the slider to compare before and after.
-   - **Needs you:** problems only you can fix, with what to do.
-   - **Good** and **Wix icon:** nothing to do.
-4. Untick what you don't want, rename files if you like, and press **Confirm**.
-5. Tell Claude "apply my fixes". You get a ZIP with every approved file.
+3. Open the review page Claude gives you. Every fix is already made and ticked, grouped by problem: too small, wrong file type, wrong DPI, wrong artboard. Click an image to see it large and drag the slider to compare before and after.
+4. Untick what you don't want and rename files if you like. Your choices are saved.
+5. Press **Download**. You get a ZIP with every ticked file, ready to swap in the Wix editor.
+
+**Needs you**, at the top, lists the few problems Claude can't fix by itself, with what to do. For those, or for any other change, press **Ask Claude**, say what you want and send. The request goes to the chat that made the page, and the reply shows up in the page's comments. Keep that chat available: if Claude can't be reached, the page lets you copy the request instead.
 
 After you swap in a fixed SVG, resize its element in the editor: the art now has its border.
 
-Every fixed SVG has passed Wix's upload check (the one behind the Wix SVG QA tool).
+Every fixed SVG has passed Wix's upload check (the one behind the Wix SVG QA tool). A DPI fix changes only the tag in the file, never the picture.
 
 ## Updates
 

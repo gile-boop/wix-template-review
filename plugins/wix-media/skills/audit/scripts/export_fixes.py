@@ -4,12 +4,14 @@ import hashlib
 import io
 import json
 import re
+import struct
 import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 from zipfile import ZipFile
 
 from PIL import Image, ImageOps
+import dpi_tag
 from transparency import transparent
 from upscale import needs_master, upscale_photo
 
@@ -51,6 +53,25 @@ def manual_reason(card, asset):
     return None
 
 
+def tag_only(path, cutout):
+    """The same file with its DPI tag set to 72, when nothing else needs to change. None when it needs a real export."""
+    data = Path(path).read_bytes()
+    with Image.open(io.BytesIO(data)) as source:
+        low, fmt = (980, "PNG") if cutout else (1920, "JPEG")
+        turned = source.getexif().get(274, 1) != 1
+        if source.format != fmt or not low <= source.width <= 5000 or turned or getattr(source, "is_animated", False):
+            return None
+        try:
+            tagged = (dpi_tag.png if cutout else dpi_tag.jpeg)(data)
+        except (ValueError, IndexError, struct.error):
+            return None
+        with Image.open(io.BytesIO(tagged)) as check:
+            same = (check.mode, check.size) == (source.mode, source.size) and check.tobytes() == source.tobytes()
+            if not same or any(abs(v - 72) > .1 for v in check.info.get("dpi", (0, 0))):
+                return None
+            return tagged, check.size
+
+
 def render(path, cutout, allow_upscale, method="lanczos"):
     with Image.open(path) as source:
         if getattr(source, "is_animated", False) or source.mode not in {"RGB", "RGBA", "L", "LA", "P"}:
@@ -61,6 +82,9 @@ def render(path, cutout, allow_upscale, method="lanczos"):
         image = ImageOps.exif_transpose(source).convert("RGBA")
     if cutout != transparent(image):
         raise ValueError("source transparency and reviewed category disagree")
+    tagged = tag_only(path, cutout)
+    if tagged:
+        return *tagged, False
     if not cutout:
         image = image.convert("RGB")  # drops a near-opaque alpha before resizing, so it can't tint the pixels
     minimum = 980 if cutout else 1920
@@ -107,7 +131,7 @@ def preview_blob(run, key, asset):
     if not index.is_file():
         return None
     entry = json.loads(index.read_text()).get(key)
-    if not entry:
+    if not entry or entry.get("kind"):
         return None
     if entry["source"] != hashlib.sha256((run / asset["file"]).read_bytes()).hexdigest():
         return None
@@ -115,19 +139,25 @@ def preview_blob(run, key, asset):
     return (blob.read_bytes(), tuple(entry["size"]), entry["method"]) if blob.is_file() else None
 
 
-def svg_blob(run, key, asset):
-    """The SVG fix preview_fixes made and Wix accepted, still matching this source and untouched since, or None."""
+def made_blob(run, key, asset):
+    """A file that needs no render here: an SVG fix Wix accepted, or a file Claude made on request (add_fix).
+    (bytes, suffix, what it is) while it still matches this source and is untouched since, or None."""
     index = run / "fix-previews" / "index.json"
     if not index.is_file():
         return None
     entry = json.loads(index.read_text()).get(key)
-    if not entry or entry.get("kind") != "svg":
+    if not entry or entry.get("kind") not in ("svg", "custom"):
         return None
     path = run / "fix-previews" / entry["file"]
-    if not path.is_file() or entry["source"] != hashlib.sha256((run / asset["file"]).read_bytes()).hexdigest():
+    source = run / (asset.get("file") or "")
+    now = hashlib.sha256(source.read_bytes()).hexdigest() if source.is_file() else ""
+    if not path.is_file() or entry["source"] != now:
         return None
     data = path.read_bytes()
-    return data if hashlib.sha256(data).hexdigest() == entry["fixed"] else None
+    if hashlib.sha256(data).hexdigest() != entry["fixed"]:
+        return None
+    what = "SVG fix (accepted by Wix's upload check)" if entry["kind"] == "svg" else f"made on request: {entry['did']}"
+    return data, path.suffix, what
 
 
 REFUSED = 4  # exit status when some selected files could not be exported
@@ -164,11 +194,11 @@ def main():
             for key in keys:
                 card, asset = cards[key], sources[key]
                 label = re.sub(r"[^a-z0-9]+", "-", card["label"].lower()).strip("-")[:60] or "asset"
-                svg = svg_blob(args.run, key, asset)
-                if svg:
-                    name = file_name(names, key, f"{label}-{key}") + ".svg"
-                    archive.writestr(name, svg)
-                    print(name, "SVG fix (accepted by Wix's upload check)")
+                made = made_blob(args.run, key, asset)
+                if made:
+                    name = file_name(names, key, f"{label}-{key}") + made[1]
+                    archive.writestr(name, made[0])
+                    print(name, made[2])
                     continue
                 reason = manual_reason(card, asset)
                 if reason:

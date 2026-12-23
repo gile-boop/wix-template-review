@@ -1,9 +1,10 @@
-"""Render the fixed file for every enlargement, so the review desk can show a real before and after."""
+"""Make the fixed file for every image Claude can fix, so the review page can show it and hand it over."""
 import argparse
 import hashlib
 import json
 import os
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import svg_fix
@@ -20,10 +21,15 @@ def digest(path):
 
 
 def targets(data, audit):
-    """Keys of the images Claude will fix by enlarging them."""
-    assets = {a["key"]: a for a in audit["assets"]}
-    return [r["key"] for r in desk(data, audit)
-            if r["status"] == "fix" and any(f["code"] == "small" for f in assets[r["key"]]["findings"])]
+    """Keys of the photos and cutouts Claude will fix."""
+    return [r["key"] for r in desk(data, audit) if r["status"] == "fix"]
+
+
+def custom_fixes(run):
+    """Entries for the files Claude made on request (add_fix)."""
+    path = run / "fix-previews" / "index.json"
+    entries = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    return {key: entry for key, entry in entries.items() if entry.get("kind") == "custom"}
 
 
 def svg_candidates(audit):
@@ -72,29 +78,39 @@ def generate_svgs(run, audit, check, out):
 
 
 def generate(run, data, audit, photo_method="fsrcnn", svg_check=None, kept=None):
-    """Raster enlargements, and SVG fixes when svg_check (wix_sanity.check) is given.
+    """Every photo and cutout fix, and SVG fixes when svg_check (wix_sanity.check) is given.
+    Files added with add_fix stay as they are.
     kept, when given, collects why each tried SVG stays with the designer."""
     out = run / "fix-previews"
     out.mkdir(exist_ok=True)
     assets = {a["key"]: a for a in audit["assets"]}
+    made = custom_fixes(run)
     index, failed = {}, {}
-    for key in targets(data, audit):
+
+    def one(key):
         asset = assets[key]
         cutout = asset["category"] == "Cutout"
         method = "lanczos" if cutout else photo_method
         try:
-            blob, size, _ = render(run / asset["file"], cutout, True, method)
+            blob, size, upscaled = render(run / asset["file"], cutout, True, method)
         except ValueError as exc:
-            failed[key] = str(exc)
-            continue
+            return key, None, str(exc)
         name = key + (".png" if cutout else ".jpg")
         (out / name).write_bytes(blob)
-        index[key] = dict(file=name, size=list(size), method=method, source=digest(run / asset["file"]))
+        return key, dict(file=name, size=list(size), method=method if upscaled else "export", source=digest(run / asset["file"])), ""
+
+    with ThreadPoolExecutor(4) as pool:
+        for key, entry, why in pool.map(one, targets(data, audit)):
+            if entry:
+                index[key] = entry
+            else:
+                failed[key] = why
     if svg_check:
         svgs, why = generate_svgs(run, audit, svg_check, out)
         index.update(svgs)
         if kept is not None:
             kept.update(why)
+    index.update(made)
     (out / "index.json").write_text(json.dumps(index, indent=1))
     return index, failed
 
@@ -117,7 +133,9 @@ def main():
     for key, why in kept.items():
         print(f"{key} SVG left for the designer: {why}")
     svgs = sum(e.get("kind") == "svg" for e in index.values())
-    print(f"{len(index) - svgs} previews, {len(failed)} without · {svgs} SVG fixes, {len(kept)} SVGs left for the designer")
+    made = sum(e.get("kind") == "custom" for e in index.values())
+    print(f"{len(index) - svgs - made} fixed images, {len(failed)} without · {svgs} SVG fixes, {len(kept)} SVGs left for the designer"
+          + (f" · {made} made on request" if made else ""))
 
 
 if __name__ == "__main__":

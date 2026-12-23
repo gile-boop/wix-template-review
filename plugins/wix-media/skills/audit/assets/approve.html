@@ -1,206 +1,108 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><!--PAGE_TITLE--></title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Tinos:ital@0;1&family=Wix+Madefor+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A review page for the images on a website template. Images are grouped by problem, each group has one checkbox, and one button downloads the fixed files as a ZIP. Clicking an image opens it large, with a before and after slider, its file name and a box for asking Claude for something else.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500;600;700&family=Wix+Madefor+Text:wght@400;500;600&display=swap">
 <style>
-:root{--ink:#0e0d10;--cta:#333;--page:#f3f3f3;--card:#fff;--grey:#6b6b72;--line:#eae9e9;--blue:#2b50e0;--blue-soft:#dfe6ff;--blue-ink:#14267a;--warn:#e8590c;--warn-soft:#ffe6d6;--warn-ink:#7a2e05}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{background:var(--page);color:var(--ink);font:15px/1.45 "Wix Madefor Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;overflow:hidden}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-button:disabled{cursor:not-allowed}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.stage :focus-visible{outline-color:#fff}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#131313,#f2f2f0);--soft:light-dark(#5c5c59,#a9a9a4);--fill:light-dark(#f1f1ef,#232322);--line:light-dark(#dededa,#353533);--blue:light-dark(#2b50e0,#8aa2ff);--onblue:light-dark(#fff,#0d1534);--warn:light-dark(#ffe6d6,#46230d);--warnink:light-dark(#7a2e05,#ffc9a8);--stage:light-dark(#e9e9e7,#0b0b0b);--display:"Wix Madefor Display",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-padding-top:88px}
+html:has(#view[open]){overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Wix Madefor Text",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}button{background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance}
+h1{font-size:44px;line-height:1.06;letter-spacing:-.025em}h2{font-size:25px;line-height:1.15;letter-spacing:-.015em}h3{font-size:18px;line-height:1.3}
+p{max-width:62ch}.soft,small{color:var(--soft)}small{font-size:13px;line-height:1.4}
+.wrap{padding-inline:32px;max-width:1680px;margin-inline:auto}
+.btn{min-height:44px;padding:0 20px;border-radius:10px;font-weight:600;white-space:nowrap;background:var(--fill);transition:background .15s}
+.btn:hover{background:var(--line)}
+.main{background:var(--blue);color:var(--onblue);font-variant-numeric:tabular-nums}.main:hover{background:light-dark(#1f3fc0,#a5b7ff)}
+.btn:disabled{background:var(--fill);color:var(--soft);cursor:not-allowed}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top>div{display:flex;align-items:center;gap:10px;height:68px}
+.top b{font-family:var(--display);font-weight:600;font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.intro{padding-block:44px 36px;display:grid;gap:14px}
+.need{background:var(--warn);color:var(--warnink)}
+.need>div{padding-block:18px}.need h2{margin-block:8px 6px}
+.need li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:20px;align-items:center;padding-block:12px}.need ul{padding:0;margin:0;list-style:none}
+.need li+li{border-top:1px solid light-dark(rgb(122 46 5/.2),rgb(255 201 168/.2))}
+.need .open{width:76px;height:76px;aspect-ratio:1;border-radius:10px}
+.need .btn{background:var(--warnink);color:var(--warn)}.need .btn:hover{opacity:.88}.need .rest{margin-block:8px}
+section.g{display:grid;grid-template-columns:264px minmax(0,1fr);gap:40px;padding-block:52px}
+section.g+section.g{border-top:1px solid var(--line)}
+.note{position:sticky;top:96px;align-self:start;display:grid;gap:12px}
+.all{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600;cursor:pointer;width:max-content}
+.bars{display:grid;gap:6px;margin-block:4px;font-size:14px;font-variant-numeric:tabular-nums}
+.bars div{display:grid;grid-template-columns:1fr 60px;gap:10px;align-items:center}.bars i{display:block;height:12px;background:var(--line);border-radius:3px}.bars div+div i{background:var(--blue)}
+input[type=checkbox]{appearance:none;width:26px;height:26px;flex:none;border-radius:8px;border:2px solid var(--soft);background:var(--bg) center/20px no-repeat;cursor:pointer;margin:0}
+input[type=checkbox]:disabled{cursor:not-allowed;opacity:.6}
+input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background-color:light-dark(#2b50e0,#5b78f0);border-color:transparent;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4 4 9-9.5'/%3E%3C/svg%3E")}
+input[type=checkbox]:indeterminate{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M7 12h10'/%3E%3C/svg%3E")}
+.type{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:26px 12px}
+.few{display:flex;gap:12px;align-items:flex-start}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.tile{position:relative}
+.few .tile{flex:var(--ar) 1 0;max-width:calc(480px*var(--ar))}
+.strip .open,.type .open{aspect-ratio:1}
+.open{display:block;width:100%;cursor:zoom-in;border-radius:6px;overflow:hidden;background:var(--fill);aspect-ratio:var(--ar)}
+.open img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .2s,transform .5s cubic-bezier(.16,1,.3,1)}
+.open:hover img{transform:scale(1.025)}
+.off .open img{opacity:.28}
+.vec{background:light-dark(#f1f1ef,#e6e6e3)}.need .vec,.fine .vec{background:#fff}.vec img{object-fit:contain;padding:12%}.cut{background:light-dark(#dcdcd9,#3a3a38)}.cut img{object-fit:contain;padding:5%}.open.dark{background:#1b1b1b}
+.tile label{position:absolute;top:0;right:0;padding:9px;cursor:pointer}
+.tile label input{box-shadow:0 1px 5px rgb(0 0 0/.35)}
+.tile label input:not(:checked):not(:indeterminate){background-color:#fff}
+figcaption{padding-top:8px;font-size:14px;line-height:1.35;font-weight:500}figcaption small{display:block;font-weight:400;font-variant-numeric:tabular-nums}
+.fine{border-top:1px solid var(--line);padding-block:36px 72px}.fine>div{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.fine ul{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;max-width:720px}.fine .open{width:64px;height:64px;aspect-ratio:1;border:1px solid var(--line);border-radius:8px}.fine h3+p{margin-top:4px}
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg)}
+#view{width:100vw;height:100dvh;max-width:none;max-height:none}
+#view[open]{display:grid;grid-template-columns:minmax(0,1fr) 372px}
+.stage{background:var(--ground,var(--stage));position:relative;overflow:auto;display:grid;padding:76px 32px 32px;height:100dvh}
+.stage .bar{position:fixed;top:16px;left:16px;display:flex;gap:8px;align-items:center;z-index:2}
+.stage .btn{background:var(--bg)}.stage .btn:hover{background:var(--fill)}.sq{width:44px;padding:0;font-size:20px}
+.pos{color:var(--ink);padding:4px 10px;border-radius:8px;background:var(--stage);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pic{position:relative;margin:auto;aspect-ratio:var(--ar);width:min(100%,calc((100dvh - 108px)*var(--ar)));user-select:none}
+.full .pic{width:var(--w);flex:none}
+.pic img{position:absolute;inset:0;width:100%;height:100%;border-radius:4px;display:block;object-fit:contain}.flat img{border-radius:0}
+.pic .was{clip-path:inset(0 calc(100% - var(--x)) 0 0)}.pic .now{clip-path:inset(0 0 0 var(--x))}
+.pic input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.pic hr{position:absolute;left:var(--x);top:0;bottom:0;width:2px;margin-left:-1px;border:0;overflow:visible;background:#fff;pointer-events:none;box-shadow:0 1px 4px rgb(0 0 0/.4)}
+.pic hr::after{content:"";position:absolute;top:50%;left:50%;width:40px;height:40px;translate:-50% -50%;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23131313' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 8l-4 4 4 4M15 8l4 4-4 4'/%3E%3C/svg%3E") center/24px no-repeat;box-shadow:0 2px 8px rgb(0 0 0/.35)}
+.pic input:focus-visible~hr::after{outline:3px solid var(--blue)}
+.pic span{position:absolute;bottom:12px;padding:5px 10px;border-radius:6px;background:rgb(15 15 15/.8);color:#fff;font-size:14px;pointer-events:none}.pic .l{left:12px}.pic .r{right:12px}
+.side{padding:28px;overflow:auto;display:flex;flex-direction:column;gap:22px;height:100dvh}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;font-variant-numeric:tabular-nums}dt{color:var(--soft)}dd{margin:0;font-weight:600}dd s{font-weight:400;color:var(--soft);text-decoration:none}
+.name{display:flex;align-items:center;background:var(--fill);border-radius:10px;padding-inline:14px}.name:focus-within{outline:3px solid var(--blue)}
+.name input{flex:1;height:44px;border:0;background:none;outline:0}
+.f{display:grid;gap:6px}.f>label,.f>span{font-size:14px;color:var(--soft)}
+details{font-size:14px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}summary::before{content:"+";font-size:20px;font-weight:400;width:14px}details[open] summary::before{content:"\2212"}details ul{padding-left:18px;margin:0 0 10px}details p{margin-bottom:8px;color:var(--soft)}.hint{font-size:14px;color:var(--soft)}.hint:empty{display:none}
+textarea{width:100%;min-height:76px;padding:11px 14px;border:0;border-radius:10px;background:var(--fill);resize:vertical}
+textarea::placeholder{color:var(--soft);opacity:1}
+.f .btn{justify-self:start}.f .btn:not(:disabled){background:var(--ink);color:var(--bg)}
+#ask{position:fixed;inset:76px 32px auto auto;width:min(400px,calc(100vw - 32px));padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 14px 44px rgb(0 0 0/.18)}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:9;background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:12px;width:max-content;max-width:calc(100vw - 32px)}
 [hidden]{display:none!important}
-.grow{flex:1}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-h1 i,h2 i{font-family:Tinos,Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.02em}
-
-/* header */
-header{display:flex;align-items:center;gap:20px;padding:16px 28px;flex-wrap:wrap}
-.mark{display:flex;align-items:center;gap:12px}
-.dot{width:25px;height:25px;border-radius:50%;background:var(--blue);position:relative;flex:none}
-.dot::after{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--ink)}
-.word{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-size:24px;letter-spacing:-1px;white-space:nowrap}
-.biz{display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:6px 14px 6px 6px;font-size:14px;font-weight:500;min-width:0}
-.biz span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.biz i{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-style:normal;font-family:Archivo,system-ui,sans-serif;font-size:13px;flex:none}
-.cta{font-family:Archivo,system-ui,sans-serif;font-weight:500;letter-spacing:-.02em;background:var(--cta);color:#f3f3f3;border-radius:10px;height:44px;padding:0 22px;font-size:18px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.cta:hover{background:#000}
-.cta:disabled{background:#c4c4c9;color:#fff}
-.done{display:flex;align-items:center;gap:10px;background:#fff;border-radius:99px;padding:6px 6px 6px 16px;font-size:14px;min-height:44px}
-.done b{font-weight:600}
-.copy{background:var(--blue-soft);color:var(--blue-ink);font-weight:600;border-radius:99px;padding:7px 14px;font-size:13px;white-space:nowrap}
-
-/* layout */
-.app{display:grid;grid-template-columns:var(--l,360px) minmax(0,1fr) var(--r,360px);gap:12px;padding:0 16px 16px;min-height:0;transition:grid-template-columns .22s ease}
-.app.lc{--l:96px}
-.app.rc{grid-template-columns:var(--l,360px) minmax(0,1fr)}
-.app.rc .right{display:none}
-.cardp{background:var(--card);border-radius:22px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
-.ib{width:32px;height:32px;border-radius:50%;color:var(--grey);font-size:15px;display:grid;place-items:center;flex:none}
-.ib:hover{background:var(--page);color:var(--ink)}
-body.max{grid-template-rows:minmax(0,1fr)}
-.max header,.max .left,.max .right{display:none}
-.max .app{grid-template-columns:minmax(0,1fr);padding:0;gap:0}
-.max .stage{border-radius:0}
-
-/* list */
-.l-head{padding:20px 16px 14px 22px}
-.l-head .t{display:flex;align-items:center}
-.eyebrow{font-family:Tinos,Georgia,serif;font-size:19px;letter-spacing:-.5px;flex:1;white-space:nowrap}
-h1{font-family:Archivo,system-ui,sans-serif;font-weight:600;font-size:30px;line-height:32px;letter-spacing:-1.2px;margin-top:6px}
-.l-head .row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--grey);white-space:nowrap}
-.link{color:var(--blue);font-weight:600;font-size:14px;border-radius:6px}
-.link:disabled{color:var(--grey)}
-.note{margin-top:12px;font-size:13px;color:var(--warn-ink);background:var(--warn-soft);border-radius:12px;padding:8px 12px}
-.list{flex:1;overflow:auto;padding:0 10px 14px}
-.grp{font-family:Archivo,system-ui,sans-serif;font-weight:600;font-size:15px;letter-spacing:-.2px;padding:16px 12px 8px;display:flex;gap:8px;white-space:nowrap;width:100%;text-align:left;border-radius:12px}
-.grp span{color:var(--grey);font-weight:500}
-.item{display:flex;gap:8px;align-items:center;padding:0 12px 0 0;border-radius:18px}
-.item:hover{background:#f8f8f8}
-.item.cur{background:var(--page)}
-.go{display:flex;gap:14px;align-items:center;flex:1;min-width:0;text-align:left;padding:6px;border-radius:18px}
-.th{width:72px;height:72px;border-radius:14px;background:var(--page);flex:none;display:grid;place-items:center;overflow:hidden;position:relative}
-.item.cur .th{background:#fff}
-.th.dk,.item.cur .th.dk{background:#1b1c20}
-.th img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.th.pad img{max-width:64%;max-height:64%}
-.tx{min-width:0;flex:1}
-.tx b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx span{font-size:13px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-.ck{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:50%;border:2px solid #8e8e96;background:#fff;flex:none;cursor:pointer;display:block}
-.ck:checked{border-color:var(--blue);background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 12.5l3.6 3.6 7.4-8' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat}
-.ck:disabled{opacity:.55;cursor:not-allowed}
-.flag{width:24px;height:24px;border-radius:50%;background:var(--warn-soft);color:var(--warn-ink);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none;font-family:Archivo,system-ui,sans-serif}
-.lc .item{padding:0;justify-content:center}
-.lc .go{padding:5px;justify-content:center;flex:none}
-.lc .tx,.lc .item>.ck,.lc .item>.flag,.lc h1,.lc .l-head .row,.lc .eyebrow,.lc .grp,.lc .note{display:none}
-.lc .th{width:60px;height:60px}
-.lc .l-head{padding:14px 0 6px;display:grid;place-items:center}
-.lc .list{padding:0 8px 12px}
-.lc .th.on::after,.lc .th.needs::after{content:"";position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px #fff}
-.lc .th.needs::after{background:var(--warn)}
-
-/* stage */
-.stage{position:relative;background:var(--ink);border-radius:22px;min-width:0;min-height:0;padding:64px 56px 56px}
-.tb{position:absolute;top:14px;left:16px;right:16px;display:flex;gap:6px;align-items:center;color:#9a9ca6;font-size:13px}
-.count{padding-left:6px;white-space:nowrap}
-.db{height:34px;min-width:34px;padding:0 13px;border-radius:99px;background:rgba(255,255,255,.1);color:#fff;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;justify-content:center;white-space:nowrap}
-.db:hover{background:rgba(255,255,255,.22)}
-.db[aria-pressed="true"]{background:#fff;color:var(--ink)}
-.seg{display:inline-flex;gap:2px;background:rgba(255,255,255,.1);border-radius:99px;padding:3px}
-.sw{width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
-.sw i{width:14px;height:14px;border-radius:50%;border:1.5px solid #8b8d97;display:block}
-.sw.dark i{background:var(--ink)}.sw.light i{background:#f3f3f3}
-.sw.check i{background:conic-gradient(#b9bac2 25%,#fff 0 50%,#b9bac2 0 75%,#fff 0)}
-.sw[aria-pressed="true"]{background:#fff}
-.fitbox{container-type:size;width:100%;height:100%;display:grid;place-items:center;border-radius:14px}
-.fitbox.bg-light{background:#f3f3f3;padding:24px}
-.fitbox.bg-check{background:conic-gradient(#d9d9de 25%,#fff 0 50%,#d9d9de 0 75%,#fff 0) 0 0/24px 24px;padding:24px}
-.big{max-width:100cqw;max-height:100cqh;object-fit:contain;border-radius:6px;cursor:zoom-in;user-select:none;-webkit-user-drag:none}
-.big.vec{max-width:60cqw;max-height:60cqh}
-.none{color:#9a9ca6;font-size:14px}
-.ba{position:relative;line-height:0;width:min(100cqw,calc(100cqh*var(--ar)));aspect-ratio:var(--ar);flex:none}
-.ba img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;user-select:none}
-.ba .before{position:absolute;inset:0}
-.ba .bar{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;pointer-events:none}
-.ba .bar::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#111;font-size:11px;line-height:1;padding:9px 8px;border-radius:99px;white-space:nowrap}
-.ba:focus-within .bar::after{box-shadow:0 0 0 3px var(--blue)}
-.ba .tag{position:absolute;bottom:12px;font-size:12px;font-weight:500;line-height:1;background:rgba(14,13,16,.7);color:#fff;padding:7px 11px;border-radius:99px;pointer-events:none}
-.ba .tag.l{left:12px}.ba .tag.r{right:12px}
-.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
-.fitbox.zoom{display:flex;overflow:auto;cursor:grab;scrollbar-width:thin;scrollbar-color:#6b6b72 transparent}
-.fitbox.zoom>*{flex:none;margin:auto;max-width:none;max-height:none}
-.fitbox.zoom .big{cursor:zoom-out}
-.fitbox.zoom.drag,.fitbox.zoom.drag .big{cursor:grabbing}
-.chip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:99px;padding:6px 8px 6px 16px;font-size:14px;display:flex;gap:10px;align-items:center;white-space:nowrap;max-width:calc(100% - 24px);min-height:36px}
-.chip b{font-weight:600}.chip span{color:var(--grey);overflow:hidden;text-overflow:ellipsis}
-
-/* details */
-.panel{height:100%;padding:18px 24px 24px;display:flex;flex-direction:column;gap:16px;overflow:auto}
-.p-top{display:flex;align-items:center;gap:8px}
-.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 12px;border-radius:99px}
-.pill.p-fix{background:var(--blue-soft);color:var(--blue-ink)}
-.pill.keep,.pill.ui,.pill.good{background:var(--page);color:var(--grey)}
-.pill.needs{background:var(--warn-soft);color:var(--warn-ink)}
-h2{font-family:Archivo,system-ui,sans-serif;font-weight:600;font-size:32px;line-height:34px;letter-spacing:-1.3px;overflow-wrap:anywhere}
-h2.long{font-size:24px;line-height:28px;letter-spacing:-.8px}
-.why{color:#3d3d44;font-size:16px;line-height:1.45}
-.spec{background:var(--page);border-radius:16px;font-size:15px;padding:4px 16px;border-collapse:separate;border-spacing:0;width:100%;display:block}
-.spec tbody{display:block}
-.spec tr{display:grid;grid-template-columns:70px 1fr 18px 1fr;gap:6px;padding:11px 0;align-items:center}
-.spec tr+tr{border-top:1px solid #e4e4e4}
-.spec th{font-weight:400;color:var(--grey);text-align:left}
-.spec td.old{text-decoration:line-through;text-decoration-color:#b9b9bf;color:var(--grey)}
-.spec td.to{color:var(--grey)}
-.spec td.new{font-weight:600}
-.spec td{white-space:nowrap}
-.fix{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;border:1.5px solid var(--line);background:#fff;text-align:left;width:100%;cursor:pointer}
-.fix.on{border-color:var(--blue);background:var(--blue-soft)}
-.fix.off{cursor:not-allowed}
-.fix strong{display:block;font-family:Archivo,system-ui,sans-serif;font-weight:600;font-size:18px;letter-spacing:-.4px}
-.fix small{color:var(--grey);font-size:13px;display:block}
-.fix.on small{color:var(--blue-ink)}
-.cant{padding:16px;border-radius:18px;background:var(--warn-soft);color:var(--warn-ink);font-size:15px}
-.field{margin-top:auto;padding-top:16px;display:grid;gap:8px;font-size:13px;color:var(--grey)}
-.name{display:flex;align-items:center;border-radius:12px;background:var(--page);padding:0 14px;color:var(--ink);border:1.5px solid transparent}
-.name:focus-within{border-color:var(--blue);background:#fff}
-.name input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:15px;padding:11px 0;background:none;color:inherit}
-.name input:disabled{color:var(--grey)}
-.name em{font-style:normal;color:var(--grey);font-size:15px}
-.more summary{cursor:pointer;border-radius:6px;width:max-content;padding:2px 0}
-.more ul{list-style:none;margin-top:8px;display:grid;gap:4px}
-.more table{margin-top:8px;border-collapse:collapse;width:100%}
-.more th{text-align:left;font-weight:400;padding:3px 10px 3px 0;vertical-align:top;white-space:nowrap}
-.more td{color:var(--ink);padding:3px 0;overflow-wrap:anywhere}
-.more p{margin-top:8px}
-.loading{margin:0;font-size:14px;color:var(--grey)}
-.stage .loading{color:#b9b8bf}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--warn-soft);color:var(--warn-ink);font-weight:600;border-radius:99px;padding:10px 18px;font-size:14px;z-index:5;max-width:calc(100% - 24px)}
-
-@media (max-width:1199px){
-  .app{--l:296px;--r:296px}
-  .stage{padding:60px 20px 52px}
-  .panel{padding:18px 18px 20px}
-  .spec{font-size:14px;padding:4px 12px}
-  .spec tr{grid-template-columns:52px 1fr 14px 1fr}
-}
-@media (max-width:899px){
-  header{padding:12px;gap:10px}
-  .biz{display:none}
-  .word{font-size:20px}
-  .cta{font-size:16px;height:40px;padding:0 16px}
-  .done{width:100%;border-radius:18px;padding:8px 8px 8px 14px}
-  .app{display:block;overflow:auto;padding:0 8px 8px}
-  .left{min-height:100%}
-  .stage,.right,.l-head .ib,.count{display:none}
-  .sheet .left{display:none}
-  .sheet .stage{display:block;height:54dvh;padding:56px 12px 48px}
-  .sheet .right{display:flex;margin-top:8px;overflow:visible}
-  .sheet .panel{height:auto;overflow:visible}
-  .sheet .p-top .ib{display:none}
-  .tb{left:10px;right:10px}
-  .max .stage{display:block;position:fixed;inset:0;height:auto;z-index:4}
-}
-@media (prefers-reduced-motion:reduce){.app{transition:none}}
-</style></head>
-<body>
-<header id="hd">
-  <div class="mark"><span class="dot"></span><span class="word">Asset audit</span></div>
-  <div class="biz" id="biz"></div>
-  <span class="grow"></span>
-  <div id="confirm"></div>
-</header>
-<main class="app" id="app">
-  <aside class="left cardp" aria-label="Images"><div class="l-head" id="lhead"><p class="loading">Loading images…</p></div><div class="list" id="list"></div></aside>
-  <section class="stage" aria-label="Image"><div class="tb" id="tb"></div><div class="fitbox" id="canvas"><p class="loading">Loading images…</p></div><div class="chip" id="chip" hidden></div></section>
-  <aside class="right cardp" aria-label="Details"><div class="panel" id="panel"></div></aside>
+@media(max-width:1000px){section.g{grid-template-columns:minmax(0,1fr);gap:24px;padding-block:40px}.note{position:static}.bars{max-width:420px}}
+@media(max-width:700px){.wrap{padding-inline:16px}h1{font-size:33px}.intro{padding-block:28px 26px}.top>div{height:60px}.top b{font-size:15px}.top .btn{padding-inline:14px}.lg{display:none}
+ .type{grid-template-columns:1fr 1fr;gap:20px 10px}.few{display:grid;grid-template-columns:1fr 1fr}.few .tile{max-width:none}.few .tile:first-child{grid-column:1/-1}.few .open{aspect-ratio:1}.strip{grid-template-columns:repeat(4,1fr)}
+ .need li{grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}.need .open{width:56px;height:56px}.need li .btn{grid-column:2;justify-self:start}
+ #view[open]{display:block;overflow:auto}.stage .btn{padding-inline:13px}.stage .sq{padding:0}.stage{height:58dvh;padding:68px 12px 12px}.stage .bar{left:10px;right:10px;top:10px}.pic{width:min(100%,calc((58dvh - 80px)*var(--ar)))}.side{height:auto;padding:20px 16px 40px}#ask{inset:68px 16px auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="top"><div class="wrap"><b id="site"></b><button type="button" class="btn" id="askb" popovertarget="ask">Ask<span class="lg"> Claude</span></button><button type="button" class="btn main" id="dl" disabled>Loading</button></div></header>
+<div id="ask" popover aria-labelledby="askh"></div>
+<main>
+<div class="wrap intro"><h1 id="h">Loading images</h1><p class="soft" id="sub"></p><p class="soft" id="mode" role="status" hidden></p></div>
+<div class="need" id="need" hidden></div>
+<div class="wrap" id="groups"></div>
+<div class="wrap" id="fine"></div>
 </main>
-<p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+<dialog id="view" aria-labelledby="vn"><div class="stage" id="stage"></div><div class="side" id="side"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script type="application/json" id="approve-data"><!--APPROVE_DATA--></script>
 <script type="application/json" id="wix-review-data"><!--REVIEW_DATA--></script>
 <script id="approve-logic">
@@ -253,11 +155,6 @@ globalThis.ApproveLogic = {
     const v = this.view(rows, choices);
     return { fixes: rows.filter(r => v.on[r.key]).map(r => r.key), names: v.names };
   },
-  confirmed(confirm, snap) {
-    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-    return !!confirm && same([...confirm.fixes].sort(), [...snap.fixes].sort())
-      && same(Object.entries(confirm.names).sort(), Object.entries(snap.names).sort());
-  },
   record(auditId, choice, now) {
     const out = { auditId };
     if (typeof choice.fix === "boolean") out.fix = choice.fix;
@@ -268,85 +165,120 @@ globalThis.ApproveLogic = {
   confirmRecord(auditId, snap, now) {
     return { auditId, at: now.toISOString(), fixes: snap.fixes, names: snap.names };
   },
-  label(n) {
-    return n === 0 ? "Confirm, no fixes" : n === 1 ? "Confirm 1 fix" : `Confirm ${n} fixes`;
+  // The sections that offer a fix, in page order, each with its images.
+  groups(rows) {
+    return ["custom", "small", "artboard", "large", "format", "dpi"]
+      .map(id => ({ id, rows: rows.filter(r => r.status === "fix" && r.group === id) })).filter(g => g.rows.length);
   },
-  // The second line of a list row.
-  line(row, on) {
-    if (row.status === "good") return "Nothing to do";
-    if (!row.fix) return row.tag;
-    const action = on ? row.fix.label.charAt(0).toLowerCase() + row.fix.label.slice(1) : "keeping as is";
-    return `${row.tag} · ${action}`;
+  // Images that need the designer. Pictures that look the same and have the same problem share one card.
+  needs(rows) {
+    const cards = [], by = {};
+    for (const r of rows) {
+      if (r.status !== "needs") continue;
+      const id = r.same ? r.same + r.tag : r.key;
+      if (!Object.hasOwn(by, id)) cards.push(by[id] = []);
+      by[id].push(r);
+    }
+    return cards;
+  },
+  heading(id, rows) {
+    const n = rows.length, one = n === 1, all = kind => rows.every(r => r.alpha === (kind === "cutout"));
+    const noun = all("photo") ? (one ? "photo" : "photos") : (one ? "image" : "images");
+    const cutouts = !all("photo"), photos = !all("cutout");
+    const unset = rows.every(r => r.tag === "No DPI set");
+    return {
+      custom: [`${n} ${one ? "image" : "images"} you asked about`, `Claude made ${one ? "this file" : "these files"} after your request. Open one to compare it with the original.`],
+      small: [`${n} ${noun} ${one ? "is" : "are"} too small`, `Wix needs at least ${photos && cutouts ? "1,920 px across for photos and 980 px for cutouts" : cutouts ? "980 px across for cutouts" : "1,920 px across"}. Claude enlarged ${one ? "it. Open it" : "them. Open one"} and drag to compare.`],
+      artboard: [`${n} ${one ? "shape is" : "shapes are"} on the wrong artboard`, `Claude rebuilt ${one ? "it" : "them"} at 200 × 200, centered, and Wix's upload check accepts ${one ? "it" : "them"}. After you swap ${one ? "it" : "them"} in, resize ${one ? "the element" : "each element"} in the editor.`],
+      large: [`${n} ${noun} ${one ? "is" : "are"} bigger than Wix allows`, `The limit is 5,000 px across. Claude shrank ${one ? "it" : "them"}. ${one ? "It looks" : "They look"} the same.`],
+      format: [`${n} ${noun} ${one ? "is" : "are"} the wrong file type`, `${photos ? "Photos should be JPEG" : ""}${photos && cutouts ? " and cutouts" : cutouts ? "Cutouts should be" : ""}${cutouts ? " PNG" : ""}. ${one ? "It looks" : "They look"} the same after the change.`],
+      dpi: [unset ? `${n} ${noun} ${one ? "has" : "have"} no DPI tag` : `${n} ${noun} ${one ? "has" : "have"} the wrong DPI`, `Claude sets the tag to 72. The ${one ? "picture stays" : "pictures stay"} exactly the same.`]
+    }[id];
+  },
+  // "Compact powder set (compact-powder-set.jpg): the designer's words". The file name tells Claude which image it is.
+  request(row, name, text) {
+    return (row ? `${row.label} (${name}.${row.ext}): ` : "") + text.trim();
+  },
+  mb(bytes) {
+    return bytes >= 1e6 ? (bytes / 1e6).toFixed(1) + " MB" : Math.max(1, Math.round(bytes / 1000)) + " KB";
+  },
+  crc(bytes) {
+    const T = this.table || (this.table = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }));
+    let c = ~0;
+    for (let i = 0; i < bytes.length; i++) c = T[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+    return ~c >>> 0;
+  },
+  // A ZIP without compression (the files are already compressed), as a list of byte arrays. files: [[ascii name, bytes]].
+  zip(files, now) {
+    const out = [], central = [];
+    const time = now.getHours() << 11 | now.getMinutes() << 5 | now.getSeconds() >> 1;
+    const day = now.getFullYear() - 1980 << 9 | now.getMonth() + 1 << 5 | now.getDate();
+    let at = 0, listed = 0;
+    for (const [name, bytes] of files) {
+      const title = Uint8Array.from(name, ch => ch.charCodeAt(0)), sum = this.crc(bytes);
+      const head = inList => {
+        const d = new DataView(new ArrayBuffer(inList ? 46 : 30));
+        let p = 0;
+        const w2 = v => { d.setUint16(p, v, true); p += 2; }, w4 = v => { d.setUint32(p, v, true); p += 4; };
+        w4(inList ? 0x02014b50 : 0x04034b50);
+        if (inList) w2(20);
+        w2(20); w2(0); w2(0); w2(time); w2(day); w4(sum); w4(bytes.length); w4(bytes.length); w2(title.length); w2(0);
+        if (inList) { w2(0); w2(0); w2(0); w4(0); w4(at); }
+        return new Uint8Array(d.buffer);
+      };
+      const entry = head(true), local = head(false);
+      central.push(entry, title);
+      listed += entry.length + title.length;
+      out.push(local, title, bytes);
+      at += local.length + title.length + bytes.length;
+    }
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, listed, true); end.setUint32(16, at, true);
+    return [...out, ...central, new Uint8Array(end.buffer)];
   }
 };
 </script>
 <script>
-(() => {
-  const L = globalThis.ApproveLogic;
-  const D = JSON.parse(document.getElementById("approve-data").textContent);
+{
+  const L = globalThis.ApproveLogic, $ = id => document.getElementById(id);
+  const D = JSON.parse($("approve-data").textContent);
   const ROWS = D.rows, BY = Object.fromEntries(ROWS.map(r => [r.key, r]));
-  const GROUPS = [["needs", "Needs you"], ["fix", "Claude will fix"], ["good", "Good"], ["ui", "Wix icons"]];
-  const SAVE_ERROR = "Couldn't save. Try again.";
-  const small = matchMedia("(max-width:899px)");
-  const $ = id => document.getElementById(id);
-  // saved: last snapshot; pending: optimistic changes not yet acknowledged, {key: {value, seq}}
-  const S = { db: null, mode: "loading", saved: {}, pending: {}, busy: {}, seq: 0, confirm: null, confirming: false, error: "", copied: false,
-    cur: ROWS.length ? ROWS[0].key : "", lc: false, rc: false, max: false, sheet: false, ui: false, more: false, zoom: false, bg: {}, ba: 50 };
+  const GROUPS = L.groups(ROWS), NEEDS = L.needs(ROWS), GOOD = ROWS.filter(r => r.status === "good");
+  const FIXES = GROUPS.flatMap(g => g.rows), ORDER = [...NEEDS.map(c => c[0]), ...FIXES, ...GOOD];
+  // saved: last snapshot; pending: optimistic changes not yet acknowledged, {key: {value, seq}}; draft: unsent requests
+  const S = { db: null, mode: "loading", saved: {}, pending: {}, busy: {}, seq: 0, packing: "", cur: null, zoom: false, ba: 50,
+    ground: {}, draft: {}, sent: {}, downloads: undefined, comments: undefined, send: "loading", sending: false };
 
   const el = (tag, props = {}, kids = [], attrs = {}) => {
     const n = Object.assign(document.createElement(tag), props);
     for (const [k, v] of Object.entries(attrs)) if (v !== null && v !== undefined && v !== false) n.setAttribute(k, v);
-    n.append(...[].concat(kids).filter(Boolean));
+    n.append(...[].concat(kids).filter(k => k || k === 0));
     return n;
   };
-  const img = (src, alt, cls = "") => {
-    const n = el("img", { alt, className: cls, draggable: false });
-    if (typeof src === "string" && src.startsWith("data:image/")) n.src = src;
-    return n;
-  };
-  const sigs = {};
-  const paint = (id, sig, build) => {
-    const s = JSON.stringify(sig);
-    if (sigs[id] === s) return false;
-    sigs[id] = s;
-    $(id).replaceChildren(...[].concat(build()).filter(Boolean));
-    return true;
-  };
-
+  const button = (text, onclick, className = "btn", attrs = {}) => el("button", { type: "button", className, textContent: text, onclick }, [], attrs);
+  const safe = src => typeof src === "string" && /^(data:image\/webp;base64,|files\/[\w-]+\.(jpg|png)$)/.test(src) ? src : "";
+  const img = (src, alt, className = "") => el("img", { src: safe(src), alt, className, draggable: false });
+  const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
   const choices = () => L.merge(S.saved, S.pending);
   const canWrite = () => S.mode === "ready";
-  const visible = () => ROWS.filter(r => r.status !== "ui" || S.ui);
-  // Art that could vanish into the dark stage (transparent or vector, and not mostly light) starts on light.
-  const backdrop = r => S.bg[r.key] || ((r.alpha || r.vector) && !r.light ? "light" : "dark");
-  const baseName = (r, ch) => L.cleanName((ch[r.key] || {}).name) || r.name;
+  const look = r => (r.vector ? " vec" : r.alpha ? " cut" : "") + ((r.vector || r.alpha) && r.light ? " dark" : "");
+  let timer;
+  function toast(text, stay) {
+    const t = $("toast");
+    t.textContent = text; t.hidden = false;
+    ($("view").open ? $("view") : document.body).append(t); // a modal dialog hides everything outside it
+    clearTimeout(timer);
+    if (!stay) timer = setTimeout(() => { t.hidden = true; }, 7000);
+  }
 
-  /* ---- actions ---- */
-  function go(key) {
-    if (S.cur !== key) { S.cur = key; S.zoom = false; S.ba = 50; }
-    if (small.matches) S.sheet = true;
-    render();
-  }
-  function move(step) {
-    const v = visible(), i = v.findIndex(r => r.key === S.cur);
-    if (v.length) go(v[(i + step + v.length) % v.length].key);
-  }
-  function setMax(on) {
-    S.max = on;
-    if (!on) S.zoom = false;
-    try {
-      const root = document.documentElement;
-      if (on && root.requestFullscreen) Promise.resolve(root.requestFullscreen()).catch(() => {});
-      else if (!on && document.fullscreenElement && document.exitFullscreen) Promise.resolve(document.exitFullscreen()).catch(() => {});
-    } catch (e) { /* the in-page maximize still applies */ }
-    render();
-  }
+  /* ---- choices ---- */
   function choose(key, patch) {
-    if (!canWrite()) return;
+    if (!canWrite()) return paint();
     const value = { ...(choices()[key] || {}), ...patch };
     if (!value.name || value.name === BY[key].name) delete value.name;
     S.pending[key] = { value, seq: ++S.seq };
-    S.error = "";
-    render();
+    paint();
     flush(key);
   }
   // One write at a time per doc. A newer choice made meanwhile is written next.
@@ -361,279 +293,306 @@ globalThis.ApproveLogic = {
       }
     } catch (e) {
       delete S.pending[key];
-      S.error = SAVE_ERROR;
+      toast("Couldn't save that change. Try again.");
     }
     S.busy[key] = false;
-    render();
+    paint();
   }
-  function selectAll() {
-    const v = L.view(ROWS, choices()), target = v.selected !== v.total;
-    for (const r of ROWS) if (r.status === "fix" && v.on[r.key] !== target) choose(r.key, { fix: target });
-  }
-  function rename(key, raw) {
-    const name = L.cleanName(raw), now = (choices()[key] || {}).name || "";
-    const next = name && name !== BY[key].name ? name : "";
-    if (next === now) { delete sigs.panel; render(); return; }
-    choose(key, { name: next });
-  }
-  async function confirm() {
-    if (!canWrite() || S.confirming) return;
-    const snap = L.snapshot(ROWS, choices());
-    S.confirming = true; S.error = ""; S.copied = false;
-    render();
-    try {
-      await S.db.doc("decisions/" + L.CONFIRM).set(L.confirmRecord(D.auditId, snap, new Date()));
-      S.confirm = snap;
-    } catch (e) { S.error = SAVE_ERROR; }
-    S.confirming = false;
-    render();
-  }
-  function copyPhrase() {
-    try {
-      navigator.clipboard.writeText("apply my fixes").then(() => { S.copied = true; render(); }, () => { S.error = "Couldn't copy. Type: apply my fixes"; render(); });
-    } catch (e) { S.error = "Couldn't copy. Type: apply my fixes"; render(); }
-  }
+  const confirmDoc = () => canWrite() && S.db.doc("decisions/" + L.CONFIRM).set(L.confirmRecord(D.auditId, L.snapshot(ROWS, choices()), new Date())).catch(() => {});
 
-  /* ---- parts ---- */
-  function header(v, isConfirmed) {
-    if (isConfirmed) {
-      const text = el("span", {}, [el("b", { textContent: "Confirmed." }), canWrite() ? " Now tell Claude: apply my fixes" : ""]);
-      return el("div", { className: "done" }, [text, canWrite() && el("button", { type: "button", className: "copy", textContent: S.copied ? "Copied" : "Copy", onclick: copyPhrase }, [], { "data-f": "copy" })]);
-    }
-    return el("button", { type: "button", className: "cta", textContent: L.label(v.selected) + " →", disabled: !canWrite() || S.confirming, onclick: confirm }, [], { "data-f": "confirm" });
-  }
-  function listHead(v, lc) {
-    const needs = ROWS.filter(r => r.status === "needs").length;
-    const note = S.mode === "viewer" ? "Only the owner can change these choices." : S.mode === "offline" ? "Open this link in Claude to save your choices."
-      : S.mode === "unloaded" ? "Couldn't load your saved choices. Reload the page." : "";
-    const title = v.total ? el("h1", {}, [`${v.selected} of ${v.total} ${v.total === 1 ? "fix" : "fixes"} `, el("i", { textContent: "selected" })])
-      : el("h1", {}, ["Nothing to ", el("i", { textContent: "fix" })]);
-    return [
-      el("div", { className: "t" }, [
-        el("span", { className: "eyebrow", textContent: `{${ROWS.length} ${ROWS.length === 1 ? "image" : "images"} checked}` }),
-        el("button", { type: "button", className: "ib", textContent: lc ? "»" : "«", title: lc ? "Show the list" : "Collapse the list", onclick: () => { S.lc = !S.lc; render(); } }, [], { "aria-expanded": String(!lc), "data-f": "lc" })
-      ]),
-      title,
-      el("div", { className: "row" }, [
-        v.total > 0 && el("button", { type: "button", className: "link", textContent: v.selected === v.total ? "Clear all" : "Select all", disabled: !canWrite(), onclick: selectAll }, [], { "data-f": "all" }),
-        v.total > 0 && needs > 0 && el("span", { textContent: "·" }),
-        needs > 0 && el("span", { textContent: `${needs} ${needs === 1 ? "needs" : "need"} you` })
-      ]),
-      note && el("p", { className: "note", textContent: note })
-    ];
-  }
-  function item(r, v) {
-    const on = !!v.on[r.key];
-    const thumb = el("span", { className: "th" + (r.vector ? " pad" : "") + ((r.alpha || r.vector) && r.light ? " dk" : "") + (r.status === "needs" ? " needs" : on ? " on" : "") }, [img(r.thumb, "")]);
-    const text = el("span", { className: "tx" }, [el("b", { textContent: r.label }), el("span", { textContent: L.line(r, on) })]);
-    const open = el("button", { type: "button", className: "go", title: r.label, onclick: () => go(r.key) }, [thumb, text], { "aria-current": r.key === S.cur ? "true" : null, "data-f": "go:" + r.key });
-    const side = r.status === "fix"
-      ? el("input", { type: "checkbox", className: "ck", checked: on, disabled: !canWrite(), onchange: e => choose(r.key, { fix: e.target.checked }) }, [], { "aria-label": "Fix " + r.label, "data-f": "ck:" + r.key })
-      : r.status === "needs" ? el("span", { className: "flag", textContent: "!", title: "Needs you" }) : null;
-    return el("div", { className: "item" + (r.key === S.cur ? " cur" : "") }, [open, side]);
-  }
-  function list(v) {
-    const out = [];
-    for (const [status, title] of GROUPS) {
-      const rows = ROWS.filter(r => r.status === status);
-      if (!rows.length) continue;
-      if (status === "ui") {
-        out.push(el("button", { type: "button", className: "grp", onclick: () => { S.ui = !S.ui; if (!S.ui && BY[S.cur] && BY[S.cur].status === "ui") S.cur = ROWS[0].key; render(); } },
-          [title, el("span", { textContent: `${rows.length} · nothing to do ${S.ui ? "▾" : "▸"}` })], { "aria-expanded": String(S.ui), "data-f": "ui" }));
-        if (!S.ui) continue;
-      } else out.push(el("div", { className: "grp" }, [title, el("span", { textContent: String(rows.length) })]));
-      out.push(...rows.map(r => item(r, v)));
-    }
-    return out;
-  }
-  function toolbar(r, lc, rc, sm) {
-    const v = visible(), i = v.indexOf(r);
-    const btn = (text, title, f, onclick, pressed) => el("button", { type: "button", className: "db", textContent: text, title, onclick }, [], { "aria-label": title, "aria-pressed": pressed === undefined ? null : String(pressed), "data-f": "tb:" + f });
-    const swatch = name => el("button", { type: "button", className: "sw " + name, title: name.charAt(0).toUpperCase() + name.slice(1) + " backdrop", onclick: () => { S.bg[r.key] = name; render(); } },
-      [el("i")], { "aria-pressed": String(backdrop(r) === name), "aria-label": name + " backdrop", "data-f": "bg:" + name });
-    return [
-      sm && !S.max ? btn("✕", "Close", "close", () => { S.sheet = false; render(); })
-        : (lc || S.max) && btn("☰ List", "Show the list", "list", () => { if (S.max) setMax(false); S.lc = false; S.sheet = false; render(); }),
-      el("span", { className: "count", textContent: `${i + 1} of ${v.length}` }),
-      el("span", { className: "grow" }),
-      btn("‹", "Previous image", "prev", () => move(-1)),
-      btn("›", "Next image", "next", () => move(1)),
-      (r.alpha || r.vector) && el("span", { className: "seg" }, ["dark", "light", "check"].map(swatch), { role: "group", "aria-label": "Backdrop" }),
-      r.image && btn(S.zoom ? "Fit" : "1:1", S.zoom ? "Fit to the space" : "Show at full size", "zoom", () => { S.zoom = !S.zoom; render(); }, S.zoom),
-      btn(S.max ? "⤡ Exit" : sm ? "⤢" : "⤢ Maximize", S.max ? "Exit" : "Maximize", "max", () => setMax(!S.max)),
-      rc && !S.max && btn("Details", "Show the details", "details", () => { S.rc = false; render(); })
-    ];
-  }
-  function slide(box) {
-    box.querySelector(".before").style.clipPath = `inset(0 ${100 - S.ba}% 0 0)`;
-    box.querySelector(".after").style.clipPath = `inset(0 0 0 ${S.ba}%)`;
-    box.querySelector(".bar").style.left = S.ba + "%";
-  }
-  function canvas(r) {
-    if (!r.image) return el("p", { className: "none", textContent: "No preview for this image." });
-    if (r.after) {
-      const width = r.rows[0] || ["", "", ""];
-      const range = el("input", { type: "range", min: 0, max: 100, step: 1, value: S.ba, oninput: e => { S.ba = Number(e.target.value); slide(e.target.parentNode); } }, [], { "aria-label": "Compare now and after", "data-f": "ba" });
-      const box = el("div", { className: "ba" }, [img(r.after.image, "After: " + r.label, "after"), img(r.image, "", "before"), el("span", { className: "bar" }),
-        el("span", { className: "tag l", textContent: "Now · " + width[1] }), el("span", { className: "tag r", textContent: "After · " + width[2] }), range]);
-      box.style.setProperty("--ar", String(r.after.size[0] / r.after.size[1]));
-      if (S.zoom) box.style.width = r.after.size[0] + "px";
-      slide(box);
-      return box;
-    }
-    const picture = img(r.image, r.label, "big" + (r.vector ? " vec" : ""));
-    if (S.zoom) { picture.style.width = r.size[0] + "px"; picture.style.height = r.size[1] + "px"; }
-    return picture;
-  }
-  function chip(r, on) {
-    return [el("b", { textContent: r.tag }), r.fix && el("span", { textContent: r.fix.label }),
-      r.fix && el("input", { type: "checkbox", className: "ck", checked: on, disabled: !canWrite(), onchange: e => choose(r.key, { fix: e.target.checked }) }, [], { "aria-label": "Fix " + r.label, "data-f": "chip" })];
-  }
-  function panel(r, v, ch) {
-    const on = !!v.on[r.key];
-    const [cls, text] = r.status === "fix" ? (on ? ["p-fix", "Claude will fix this"] : ["keep", "Keeping as is"])
-      : r.status === "needs" ? ["needs", "Needs you"] : r.status === "good" ? ["good", "Good"] : ["ui", "Nothing to do"];
-    const out = [
-      el("div", { className: "p-top" }, [el("span", { className: "pill " + cls, textContent: text }), el("span", { className: "grow" }),
-        el("button", { type: "button", className: "ib", textContent: "»", title: "Hide the details", onclick: () => { S.rc = true; render(); } }, [], { "aria-label": "Hide the details", "data-f": "rc" })]),
-      el("h2", { className: r.head[0].length + r.head[1].length > 44 ? "long" : "" }, [r.head[0], r.head[1] && el("i", { textContent: r.head[1] })]),
-      r.why && el("p", { className: "why", textContent: r.why })
-    ];
-    if (r.rows.length) out.push(el("table", { className: "spec" }, [
-      el("thead", { className: "vh" }, [el("tr", {}, ["What", "Now", "", "After"].map(t => el("th", { textContent: t })))]),
-      el("tbody", {}, r.rows.map(([what, now, after]) => el("tr", {}, [el("th", { textContent: what }, [], { scope: "row" }), el("td", { className: "old", textContent: now }),
-        el("td", { className: "to", textContent: "→" }, [], { "aria-hidden": "true" }), el("td", { className: "new", textContent: after })])))
-    ]));
-    if (r.fix) out.push(el("label", { className: "fix" + (on ? " on" : "") + (canWrite() ? "" : " off") }, [
-      el("input", { type: "checkbox", className: "ck", checked: on, disabled: !canWrite(), onchange: e => choose(r.key, { fix: e.target.checked }) }, [], { "data-f": "fix" }),
-      el("span", {}, [el("strong", { textContent: r.fix.label }), el("small", { textContent: r.fix.sub })])
-    ]));
-    else if (r.cant) out.push(el("div", { className: "cant", textContent: r.cant }));
-    const field = el("div", { className: "field" });
-    if (r.status !== "ui") {
-      const input = el("input", { id: "fn", value: baseName(r, ch), spellcheck: false, autocomplete: "off", disabled: !canWrite(),
-        oninput: e => { const t = L.cleanName(e.target.value, true); if (t !== e.target.value) e.target.value = t; },
-        onchange: e => { const raw = e.target.value; setTimeout(() => rename(r.key, raw), 0); } }, [], { "data-f": "name" });
-      field.append(el("label", { htmlFor: "fn", textContent: "File name" }), el("div", { className: "name" }, [input, el("em", { textContent: "." + r.ext })]));
-      if (v.clash[r.key]) field.append(el("span", { textContent: `Another image has this name. This one will be saved as ${v.names[r.key]}.${r.ext}.` }));
-    }
-    const more = r.more, extra = [];
-    if (more.places.length) extra.push(el("p", { textContent: "Used on" }), el("ul", {}, more.places.map(p => el("li", { textContent: p }))));
-    if (more.facts.length) extra.push(el("table", {}, [el("tbody", {}, more.facts.map(([k, val]) => el("tr", {}, [el("th", { textContent: k }, [], { scope: "row" }), el("td", { textContent: val })])))]));
-    extra.push(...r.notes.map(n => el("p", { textContent: n })));
-    if (extra.length) field.append(el("details", { className: "more", open: S.more, ontoggle: e => { S.more = e.target.open; } }, [el("summary", { textContent: "More" }, [], { "data-f": "more" }), ...extra]));
-    if (field.childNodes.length) out.push(field);
-    return out;
-  }
-
-  /* ---- render ---- */
-  let lastCur = null;
-  function render() {
-    const active = document.activeElement, focus = active && active.dataset ? active.dataset.f : "";
-    const ch = choices(), v = L.view(ROWS, ch), r = BY[S.cur], sm = small.matches;
-    const lc = S.lc && !sm && !S.max, rc = S.rc && !sm;
-    const isConfirmed = L.confirmed(S.confirm, L.snapshot(ROWS, ch));
-    document.body.className = [S.max && "max", S.sheet && sm && "sheet"].filter(Boolean).join(" ");
-    $("app").className = "app" + (lc ? " lc" : "") + (rc ? " rc" : "");
-    paint("biz", [D.title], () => [el("i", { textContent: D.title.charAt(0).toUpperCase() }), el("span", { textContent: D.title })]);
-    paint("confirm", [S.mode, v.selected, isConfirmed, S.confirming, S.copied], () => header(v, isConfirmed));
-    paint("lhead", [v.selected, v.total, lc, S.mode], () => listHead(v, lc));
-    paint("list", [S.cur, v.on, S.ui, S.mode], () => list(v));
-    if (r) {
-      paint("tb", [S.cur, visible().length, lc, rc, sm, S.max, S.zoom, backdrop(r)], () => toolbar(r, lc, rc, sm));
-      const box = $("canvas");
-      box.className = "fitbox bg-" + backdrop(r) + (S.zoom ? " zoom" : "");
-      if (paint("canvas", [S.cur, S.zoom], () => canvas(r)) && S.zoom) {
-        box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
-        box.scrollTop = (box.scrollHeight - box.clientHeight) / 2;
+  /* ---- download ---- */
+  const canDownload = () => D.files && !!S.downloads && FIXES.some(r => r.file);
+  async function download() {
+    if (S.packing) return;
+    const v = L.view(ROWS, choices()), rows = FIXES.filter(r => v.on[r.key] && r.file), files = [];
+    const missing = FIXES.filter(r => v.on[r.key] && !r.file).length;
+    if (!rows.length) return askForFiles();
+    try {
+      for (const r of rows) {
+        S.packing = `Packing ${files.length + 1} of ${rows.length}`;
+        paint();
+        const got = await fetch(r.file);
+        const bytes = got.ok ? new Uint8Array(await got.arrayBuffer()) : null;
+        if (!bytes || bytes.length !== r.bytes[1]) throw new Error(r.label);
+        files.push([`${v.names[r.key]}.${r.ext}`, bytes]);
       }
-      $("chip").hidden = !(rc || S.max);
-      paint("chip", [S.cur, v.on[S.cur], S.mode], () => chip(r, !!v.on[r.key]));
-      paint("panel", [S.cur, v.on[S.cur], baseName(r, ch), v.names[S.cur], S.mode], () => panel(r, v, ch));
+    } catch (e) {
+      S.packing = "";
+      paint();
+      return toast(`Couldn't load “${e.message}”. Nothing was saved. Try again.`);
     }
-    const toast = $("toast");
-    toast.hidden = !S.error;
-    if (toast.textContent !== S.error) toast.textContent = S.error;
-    if (focus && !document.contains(active)) {
-      const again = document.querySelector(`[data-f="${focus}"]`);
-      if (again) again.focus();
+    S.packing = "Saving";
+    paint();
+    try {
+      await S.downloads.save({ filename: D.zip, data: new Blob(L.zip(files, new Date()), { type: "application/zip" }) });
+      confirmDoc();
+      toast(`${D.zip} has ${plural(files.length, "image")}. Next, swap them in the Wix editor.` + (missing ? ` ${missing} had no file, so ask Claude for ${missing === 1 ? "it" : "them"}.` : ""), true);
+    } catch (e) {
+      toast(e.code === "declined" ? "Nothing was saved." : e.code === "rate_limited" ? "A save is already open. Finish it, or wait a moment and try again." : "Couldn't save the ZIP. Try again, or ask Claude for the files.");
     }
-    if (lastCur !== S.cur) {
-      lastCur = S.cur;
-      const row = document.querySelector(".item.cur");
-      if (row) row.scrollIntoView({ block: "nearest" });
-    }
+    S.packing = "";
+    paint();
+  }
+  // Without the files or the download permission, the same button asks Claude for the ZIP.
+  function askForFiles() {
+    confirmDoc();
+    openAsk("Apply my fixes and give me the ZIP");
   }
 
-  /* ---- input ---- */
-  const box = $("canvas");
-  let drag = null;
-  box.addEventListener("pointerdown", e => {
-    if (!S.zoom || e.pointerType !== "mouse" || e.target.matches("input")) return;
-    drag = { x: e.clientX, y: e.clientY, left: box.scrollLeft, top: box.scrollTop, moved: false };
-  });
-  window.addEventListener("pointermove", e => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; box.classList.add("drag"); }
-    box.scrollLeft = drag.left - dx;
-    box.scrollTop = drag.top - dy;
-  });
-  window.addEventListener("pointerup", () => { box.classList.remove("drag"); setTimeout(() => { drag = null; }, 0); });
-  box.addEventListener("click", e => {
-    if (!e.target.matches("img.big") || (drag && drag.moved)) return;
-    S.zoom = !S.zoom;
-    render();
-  });
-  document.addEventListener("keydown", e => {
-    const t = e.target, tag = t.tagName, type = t.type;
-    if (tag === "INPUT" && type !== "checkbox" && type !== "range") {
-      if (e.key === "Enter") t.blur();
-      return;
+  /* ---- ask Claude ---- */
+  async function checkSend() {
+    let can = "off";
+    try { can = S.comments ? await S.comments.canSendToClaude() : "off"; } catch (e) { /* stays off */ }
+    if (S.comments !== undefined && can !== S.send) { S.send = can; paint(); }
+  }
+  const askHint = () => S.send === "loading" ? "Connecting to Claude." : S.send === "available" ? "Your request goes to the chat that made this page. The reply shows up in this page's comments."
+    : S.send === "writers_only" ? "Only people who can edit this page can send requests from here. Copy yours and pass it on."
+    : "Claude can't get messages from this page right now. Copy your request and paste it into your chat with Claude.";
+  function askForm(id, row, label, placeholder) {
+    const text = el("textarea", { id: "q-" + id, value: S.draft[id] || "", placeholder, maxLength: 3000 });
+    const hint = el("p", { className: "hint" }), go = button("", null);
+    go.type = "submit";
+    const update = () => {
+      const has = text.value.trim();
+      go.textContent = S.sending === id ? "Sending" : S.sent[id] && !has ? "Sent to Claude" : S.send === "available" || S.send === "loading" ? "Send to Claude" : "Copy request";
+      go.disabled = !has || !!S.sending || S.send === "loading";
+      hint.textContent = S.sent[id] && !has ? "Sent. The reply will show up in this page's comments." : askHint();
+    };
+    text.oninput = () => { S.draft[id] = text.value; update(); };
+    const form = el("form", { className: "f" }, [el("label", { htmlFor: text.id, textContent: label }), text, hint, go]);
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (!text.value.trim() || S.sending) return;
+      const names = L.view(ROWS, choices()).names, message = L.request(row, row && (names[row.key] || row.name), text.value);
+      if (S.send !== "available") {
+        try { await navigator.clipboard.writeText(message); toast("Copied. Paste it into your chat with Claude."); }
+        catch (err) { text.select(); toast("Couldn't copy. Select the text and copy it yourself."); }
+        return;
+      }
+      S.sending = id;
+      update();
+      try {
+        const target = (row && ($("t-" + row.key) || $("n-" + row.key))) || $("askb");
+        await S.comments.sendToClaude({ anchor: await S.comments.anchorFor(target), text: message });
+        S.sent[id] = true;
+        if (text.value === (S.draft[id] ?? text.value)) { text.value = ""; delete S.draft[id]; }
+      } catch (err) {
+        toast({ consent_required: "Not sent. Allow this page to comment as you, then send again.", claude_unavailable: "Claude isn't available right now. Your text is still here.",
+          rate_limited: "Too many requests at once. Wait a moment, then send again.", thread_limit: "This page can't hold more comments. Paste your request into the chat instead.",
+          forbidden: "You can't send requests from this page. Paste yours into the chat instead." }[err.code] || "Not sent. Check the page's comments before you send again.");
+      }
+      S.sending = false;
+      update();
+      checkSend();
+    };
+    form.update = update;
+    update();
+    return form;
+  }
+  const askBox = askForm("page", null, "What should Claude do?", "Crop the hero tighter on the face");
+  $("ask").append(el("h3", { textContent: "Ask Claude", id: "askh" }), askBox);
+  function openAsk(text) {
+    if (text) { S.draft.page = $("q-page").value = text; askBox.update(); }
+    $("ask").showPopover();
+    $("q-page").focus();
+  }
+  $("ask").addEventListener("toggle", checkSend);
+
+  /* ---- page ---- */
+  const opener = (r, big) => el("button", { type: "button", className: "open" + look(r), onclick: () => open(r) }, [el("img", { src: safe(r.thumb), alt: "", loading: "lazy", draggable: false })], { "aria-label": "Open " + r.label });
+  const tick = r => el("input", { type: "checkbox", onchange: e => choose(r.key, { fix: e.target.checked }) }, [], { "aria-label": "Fix " + r.label });
+  const boxes = {}, tiles = {};
+  const change = r => { const w = r.group !== "format" && r.rows.find(x => ["Width", "Artboard", "Art size"].includes(x[0])); return w ? `${w[1].replace(" px", "")} to ${w[2]}` : r.group === "format" ? `${L.mb(r.bytes[0])}${r.bytes[1] ? " to " + L.mb(r.bytes[1]) : ""}` : r.fix.label; };
+  function tile(r, plain) {
+    const input = plain ? null : tick(r), line = el("small");
+    const node = el("figure", { className: "tile", id: "t-" + r.key }, [opener(r), !plain && el("label", {}, [input]), !plain && el("figcaption", {}, [r.label, line])]);
+    node.style.setProperty("--ar", r.size[1] ? r.size[0] / r.size[1] : 1);
+    tiles[r.key] = { node, input, line };
+    return node;
+  }
+  function section(g) {
+    const [title, text] = L.heading(g.id, g.rows), plain = g.id === "dpi";
+    const input = el("input", { type: "checkbox", onchange: e => { for (const r of g.rows) if (L.view(ROWS, choices()).on[r.key] !== e.target.checked) choose(r.key, { fix: e.target.checked }); } });
+    const label = el("span"), before = g.rows.reduce((n, r) => n + r.bytes[0], 0), now = g.rows.reduce((n, r) => n + r.bytes[1], 0);
+    boxes[g.id] = { input, label };
+    let bars = null;
+    if (g.id === "format" && g.rows.every(r => r.bytes[1]) && now < before * .9) {
+      const after = el("i");
+      after.style.width = 100 * now / before + "%";
+      bars = el("div", { className: "bars" }, [el("div", {}, [el("i"), L.mb(before)]), el("div", {}, [after, L.mb(now)])], { role: "img", "aria-label": `Together they go from ${L.mb(before)} to ${L.mb(now)}` });
     }
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const k = e.key;
-    if (k.startsWith("Arrow")) {
-      if (type === "range") return;
-      move(k === "ArrowDown" || k === "ArrowRight" ? 1 : -1);
-    } else if (k === " ") {
-      if (tag === "BUTTON" || tag === "INPUT" || tag === "SUMMARY") return;
-      const r = BY[S.cur];
-      if (!r || !r.fix) return;
-      choose(r.key, { fix: !L.view(ROWS, choices()).on[r.key] });
-    } else if (k === "f" || k === "F") setMax(!S.max);
-    else if (k === "Escape") {
-      if (S.zoom) S.zoom = false; else if (S.max) { setMax(false); return; } else if (S.sheet) S.sheet = false; else return;
-      render();
-    } else if (k === "[") { S.lc = !S.lc; render(); }
-    else if (k === "]") { S.rc = !S.rc; render(); }
-    else return;
+    const wide = ["small", "large", "custom"].includes(g.id) && g.rows.length <= 4 && !g.rows.some(r => r.vector);
+    return el("section", { className: "g", id: g.id }, [
+      el("div", { className: "note" }, [el("h2", { textContent: title }), el("p", { className: "soft", textContent: text }), bars, el("label", { className: "all" }, [input, label])]),
+      el("div", { className: plain ? "strip" : wide ? "few" : "type" }, g.rows.map(r => tile(r, plain)))]);
+  }
+  function needCard(card) {
+    const r = card[0], what = (r.head[0] + r.head[1]).trim();
+    return el("li", { id: "n-" + r.key }, [opener(r),
+      el("div", {}, [el("h3", { textContent: (NEEDS.length === 1 ? "One needs you: " : "") + r.label + (card.length > 1 ? `, ${card.length} copies` : "") }),
+        el("p", { textContent: [/[?.]$/.test(what) ? what : what + ".", r.why, r.cant].filter(Boolean).join(" ") })]),
+      button("Ask Claude", () => { open(r); $("q-" + r.key).focus(); })]);
+  }
+  function build() {
+    const shown = ORDER.length + ROWS.filter(r => r.status === "needs").length - NEEDS.length;
+    $("site").textContent = D.title;
+    $("sub").textContent = `Claude checked ${plural(shown, "image")}.` + (FIXES.length ? " Untick any you want to leave as they are, then download the rest and swap them in the editor." : "");
+    if (NEEDS.length) {
+      const list = el("ul", {}, NEEDS.slice(0, 4).map(needCard)), rest = NEEDS.slice(4);
+      const more = rest.length ? button(`Show ${rest.length} more`, () => { list.append(...rest.map(needCard)); more.remove(); }, "btn rest") : null;
+      $("need").append(el("div", { className: "wrap" }, [NEEDS.length > 1 && el("h2", { textContent: `${NEEDS.length} need you` }), list, more]));
+      $("need").hidden = false;
+    }
+    $("groups").append(...GROUPS.map(section));
+    const ui = ROWS.filter(r => r.status === "ui").length;
+    const skipped = [ui && plural(ui, "Wix icon"), D.logos && plural(D.logos, "logo")].filter(Boolean).join(" and ");
+    const skippedText = skipped && `${skipped} ${ui + D.logos === 1 ? "wasn't" : "weren't"} checked. ${ui ? "Wix icons come with its widgets." : ""}${ui && D.logos ? " " : ""}${D.logos ? "The guide has no rules for logos." : ""}`;
+    if (GOOD.length || skipped) $("fine").append(el("section", { className: "fine" }, [el("div", {}, [
+      GOOD.length > 0 && el("ul", {}, GOOD.map(r => el("li", {}, [opener(r)]))),
+      el("div", {}, [GOOD.length > 0 && el("h3", { textContent: `${plural(GOOD.length, "image")} already ${GOOD.length === 1 ? "looks" : "look"} right` }), skippedText && el("p", { className: "soft", textContent: skippedText })])])]));
+  }
+  function paint() {
+    const v = L.view(ROWS, choices()), n = v.selected, total = FIXES.length, waiting = S.mode === "loading" || S.downloads === undefined;
+    $("h").textContent = !total ? "Nothing for Claude to fix" : !n ? "No fixes selected" : n === total ? `${plural(n, "fixed image")} ${n === 1 ? "is" : "are"} ready` : `${n} of ${total} fixed images selected`;
+    const dl = $("dl");
+    dl.hidden = !total;
+    dl.disabled = !n || !!S.packing || waiting || S.mode === "unloaded"; // unknown choices: never hand over an unticked fix
+    dl.onclick = canDownload() ? download : askForFiles;
+    dl.replaceChildren(...(S.packing ? [S.packing] : !n ? ["Nothing to download"] : waiting || canDownload() ? [`Download ${n}`, el("span", { className: "lg", textContent: ` fixed ${n === 1 ? "image" : "images"}` })] : ["Get the files", el("span", { className: "lg", textContent: " from Claude" })]));
+    const note = { viewer: "You can look and download. Only people who can edit this page can change the choices.", offline: "Open this page in Claude to change choices and download the files.", unloaded: "Couldn't load the saved choices. Reload the page." }[S.mode];
+    $("mode").hidden = !note;
+    if (note) $("mode").textContent = note;
+    for (const r of FIXES) {
+      const t = tiles[r.key], on = v.on[r.key];
+      t.node.classList.toggle("off", !on);
+      if (t.input) { t.input.checked = on; t.input.disabled = !canWrite(); t.line.textContent = on ? change(r) : "Left as it is"; }
+    }
+    for (const g of GROUPS) {
+      const k = g.rows.filter(r => v.on[r.key]).length, all = g.rows.length, { input, label } = boxes[g.id];
+      input.checked = k === all; input.indeterminate = k > 0 && k < all; input.disabled = !canWrite();
+      label.textContent = k === all ? (all === 1 ? "Fix it" : `Fix all ${all}`) : k ? `Fix ${k} of ${all}` : all === 1 ? "Leave it as it is" : "Leave all as they are";
+    }
+    askBox.update();
+    if (S.cur) paintSide(v);
+  }
+
+  /* ---- large view ---- */
+  let side = {};
+  function paintSide(v) {
+    const r = S.cur;
+    if (side.fix) { side.fix.checked = v.on[r.key]; side.fix.disabled = !canWrite(); }
+    if (side.name) {
+      side.name.disabled = !canWrite();
+      if (document.activeElement !== side.name) side.name.value = L.cleanName((choices()[r.key] || {}).name) || r.name;
+      side.clash.textContent = v.clash[r.key] ? `Another image has this name, so this one is saved as ${v.names[r.key]}.${r.ext}.` : "";
+    }
+    side.ask.update();
+  }
+  function drawStage() {
+    const r = S.cur, i = ORDER.indexOf(r), art = r.vector || r.alpha, size = r.after ? r.after.size : r.size;
+    const dark = S.ground[r.key] ?? r.light, stage = $("stage");
+    stage.classList.toggle("full", S.zoom);
+    stage.style.setProperty("--ground", art ? (dark ? "#1b1b1b" : "#e9e9e7") : "");
+    const bar = el("div", { className: "bar" }, [button("Close", () => $("view").close(), "btn", { "data-f": "close" }),
+      button("‹", () => step(-1), "btn sq", { "aria-label": "Previous image", "data-f": "prev" }), button("›", () => step(1), "btn sq", { "aria-label": "Next image", "data-f": "next" }),
+      r.image && !r.vector && button(S.zoom ? "Fit" : "Zoom in", () => { S.zoom = !S.zoom; drawStage(); stage.scrollTo((stage.scrollWidth - stage.clientWidth) / 2, (stage.scrollHeight - stage.clientHeight) / 2); }, "btn", { "data-f": "zoom" }),
+      art && button(dark ? "Light" : "Dark", () => { S.ground[r.key] = !dark; drawStage(); }, "btn", { "aria-label": (dark ? "Light" : "Dark") + " background", "data-f": "ground" }),
+      el("span", { className: "pos", textContent: `${i + 1} of ${ORDER.length}` })]);
+    const pic = el("div", { className: "pic" + (art ? " flat" : "") });
+    pic.style.setProperty("--ar", size[1] ? size[0] / size[1] : 1);
+    pic.style.setProperty("--w", size[0] + "px");
+    pic.style.setProperty("--x", S.ba + "%");
+    if (!r.image) pic.append(el("p", { textContent: "No preview for this image." }));
+    else if (r.after) pic.append(img(r.after.image, r.label + ", after", "now"), img(r.image, "", "was"),
+      el("input", { type: "range", min: 0, max: 100, value: S.ba, oninput: e => { S.ba = Number(e.target.value); pic.style.setProperty("--x", S.ba + "%"); } }, [], { "aria-label": "Compare before and after", "data-f": "range" }),
+      el("hr"), el("span", { className: "l", textContent: "Before" }), el("span", { className: "r", textContent: "After" }));
+    else pic.append(img(r.image, r.label));
+    const f = document.activeElement && document.activeElement.dataset.f;
+    stage.replaceChildren(bar, pic);
+    if (f) stage.querySelector(`[data-f="${f}"]`)?.focus();
+  }
+  function drawSide() {
+    const r = S.cur, what = (r.head[0] + r.head[1]).trim(), copies = (NEEDS.find(c => c[0] === r) || [r]).length;
+    const facts = r.rows.map(([a, b, c]) => [a, b, c]);
+    if (r.status === "fix" && r.bytes[1] && !r.vector && Math.abs(r.bytes[1] - r.bytes[0]) > r.bytes[0] * .1) facts.push(["File size", L.mb(r.bytes[0]), L.mb(r.bytes[1])]);
+    const pages = [...new Set(r.more.places.map(p => p.split(" · ")[0]))];
+    side = { ask: askForm(r.key, r, r.status === "fix" ? "Want something else for this image?" : "Want Claude to change this image?", r.vector ? "Make the lines thicker" : "Remove the shadow on the left") };
+    const dl = el("dl", {}, facts.flatMap(([a, b, c]) => [el("dt", { textContent: a }), el("dd", {}, r.status === "fix" ? [el("s", { textContent: b + " to " }), c] : [b, el("s", { textContent: `, needs ${c}` })])]));
+    if (pages.length) dl.append(el("dt", { textContent: "Used on" }), el("dd", {}, [pages.slice(0, 2).join(", "), pages.length > 2 && el("s", { textContent: ` and ${pages.length - 2} more` })]));
+    const out = [el("div", { className: "f" }, [el("h2", { id: "vn", textContent: r.label + (copies > 1 ? `, ${copies} copies` : "") }), el("p", {}, [/[?.]$/.test(what) ? what : what + ".", " ", el("span", { className: "soft", textContent: [r.why, r.cant].filter(Boolean).join(" ") })])])];
+    if (r.fix) {
+      side.fix = tick(r);
+      side.fix.removeAttribute("aria-label");
+      out.push(el("div", {}, [el("label", { className: "all" }, [side.fix, el("span", { textContent: r.fix.label })]), el("p", { className: "hint", textContent: r.fix.sub })]));
+    }
+    if (dl.childNodes.length) out.push(dl);
+    if (r.status === "fix") {
+      side.name = el("input", { id: "vf", spellcheck: false, autocomplete: "off",
+        oninput: e => { const t = L.cleanName(e.target.value, true); if (t !== e.target.value) e.target.value = t; },
+        onchange: e => { const name = L.cleanName(e.target.value); if (name !== ((choices()[r.key] || {}).name || r.name)) choose(r.key, { name }); else e.target.value = name || r.name; },
+        onkeydown: e => { if (e.key === "Enter") e.target.blur(); } });
+      side.clash = el("p", { className: "hint" });
+      out.push(el("div", { className: "f" }, [el("label", { htmlFor: "vf", textContent: "File name" }), el("div", { className: "name" }, [side.name, el("span", { className: "soft", textContent: "." + r.ext })]), side.clash]));
+    }
+    out.push(side.ask);
+    out.push(el("details", {}, [el("summary", { textContent: "All details" }), el("ul", {}, r.more.places.map(p => el("li", { textContent: p }))),
+      ...r.more.facts.map(([a, b]) => el("p", { textContent: `${a}: ${b}` })), ...r.notes.map(n => el("p", { textContent: n }))]));
+    $("side").replaceChildren(...out);
+    $("side").scrollTop = 0;
+  }
+  function open(r) {
+    if (document.activeElement && document.activeElement.id === "vf") document.activeElement.blur(); // saves a typed name first
+    if (S.cur !== r) { S.zoom = false; S.ba = 50; }
+    S.cur = r;
+    drawStage();
+    drawSide();
+    paintSide(L.view(ROWS, choices()));
+    checkSend();
+    if (!$("view").open) $("view").showModal();
+  }
+  const step = d => open(ORDER[(ORDER.indexOf(S.cur) + d + ORDER.length) % ORDER.length]);
+  $("view").addEventListener("keydown", e => {
+    if (e.target.matches("textarea,#vf,[type=range]") || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); else return;
     e.preventDefault();
   });
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && S.max) { S.max = false; S.zoom = false; render(); } });
-  small.addEventListener("change", render);
+  $("view").addEventListener("close", () => { if ($("view").open) return; // opened again before this event arrived
+    const node = S.cur && ($("t-" + S.cur.key) || $("n-" + S.cur.key));
+    document.body.append($("toast"));
+    S.cur = null;
+    node?.scrollIntoView({ block: "nearest" });
+    node?.querySelector(".open").focus({ preventScroll: true });
+  });
 
-  /* ---- data ---- */
-  render();
+  /* ---- start ---- */
+  build();
+  paint();
+  // A republished page reloads itself: keep unsent requests and the open image.
+  const hot = globalThis.claude?.hot;
+  const restore = d => { if (!d) return; Object.assign(S.draft, d.draft); $("q-page").value = S.draft.page || ""; askBox.update(); if (d.cur && BY[d.cur] && ORDER.includes(BY[d.cur])) open(BY[d.cur]); };
+  hot?.snapshot?.(() => ({ draft: S.draft, cur: S.cur && S.cur.key }));
+  if (hot?.ready) hot.ready(restore); else restore(hot?.data);
+
   const C = globalThis.claude;
   const use = name => (C && typeof C.use === "function" ? Promise.resolve(C.use(name)).catch(() => null) : Promise.resolve(null));
+  use("downloads").then(d => { S.downloads = d; paint(); });
+  use("comments").then(c => { S.comments = c; S.send = c ? "loading" : "off"; paint(); checkSend(); });
+  addEventListener("focus", checkSend);
   Promise.all([use("db"), use("user")]).then(async ([db, user]) => {
-    if (!db) { S.mode = "offline"; render(); return; }
+    if (!db) { S.mode = "offline"; paint(); return; }
     let can = false;
     try { can = (await (user ? user.canEdit() : undefined)) ?? false; } catch (e) { can = false; }
     S.db = db;
-    const ready = () => { S.mode = can ? "ready" : "viewer"; render(); };
+    const ready = () => { S.mode = can ? "ready" : "viewer"; paint(); };
     // Without the saved choices nothing is writable: a write would overwrite a saved doc. A later snapshot unlocks the page.
-    const unloaded = () => { S.mode = "unloaded"; render(); };
-    const timer = setTimeout(unloaded, 10000);
+    const unloaded = () => { S.mode = "unloaded"; paint(); };
+    const late = setTimeout(unloaded, 10000);
     db.collection("decisions").onSnapshot(snap => {
-      clearTimeout(timer);
-      const got = L.fromDocs(snap.docs.map(d => ({ id: d.id, data: d.data() })), D.auditId);
-      S.saved = got.choices;
-      S.confirm = got.confirm;
+      clearTimeout(late);
+      S.saved = L.fromDocs(snap.docs.map(d => ({ id: d.id, data: d.data() })), D.auditId).choices;
       ready();
-    }, () => { clearTimeout(timer); unloaded(); });
+    }, () => { clearTimeout(late); unloaded(); });
   });
-})();
+}
 </script>
 </body></html>

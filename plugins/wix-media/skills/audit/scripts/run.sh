@@ -46,7 +46,7 @@ case "$action" in
     fi
     echo 'No uv: the project Python has no OpenCV, so pass --upscaler lanczos to preview_fixes (the export then reuses those previews).' >&2
     exec "$runtime/venv/bin/python" "$scripts/preview_fixes.py" "$@" ;;
-  audit|report|export_fixes|approve_page|decisions) exec "$runtime/venv/bin/python" "$scripts/$action.py" "$@" ;;
+  audit|report|export_fixes|approve_page|decisions|sheet|add_fix) exec "$runtime/venv/bin/python" "$scripts/$action.py" "$@" ;;
   wix_check) exec "$runtime/venv/bin/python" "$scripts/wix_sanity.py" "$@" ;;
-  *) echo 'Usage: bash run.sh setup|collect|select|audit|report|preview_fixes|approve_page|decisions|export_fixes|wix_check [arguments]' >&2; exit 2 ;;
+  *) echo 'Usage: bash run.sh setup|collect|select|audit|sheet|report|preview_fixes|approve_page|add_fix|decisions|export_fixes|wix_check [arguments]' >&2; exit 2 ;;
 esac

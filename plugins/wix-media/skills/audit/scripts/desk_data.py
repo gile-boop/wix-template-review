@@ -34,6 +34,16 @@ def _minimum(asset):
     return 980 if asset["category"] == "Cutout" else 1920
 
 
+# Page sections, by the first problem an image has.
+GROUPS = ("custom", "small", "large", "format", "dpi", "artboard")
+
+
+def fix_group(asset, codes):
+    if asset.get("format") == "SVG":
+        return "artboard"
+    return next((g for g in ("small", "large", "format") if g in codes), "dpi")
+
+
 def status(card, asset, svg_fix=False):
     """'fix', 'needs', 'good' or 'ui'; None for an asset the desk does not show.
     svg_fix: preview_fixes made this SVG a fix that Wix accepted."""
@@ -45,6 +55,8 @@ def status(card, asset, svg_fix=False):
         return "fix"
     codes = _codes(asset) - {"editor-qa"}
     asked = asset.get("card", {}).get("question")
+    if asset.get("format") == "SVG":
+        codes -= {"source"}  # the copy on the page passes every check: nothing for the designer to do
     if not codes and not asked and asset["action"] not in ("Upscale", "Replace by designer"):
         return "good"
     too_far = "small" in codes and needs_master(_width(asset), _minimum(asset))
@@ -98,17 +110,16 @@ def _fix_copy(asset, codes):
     if "large" in codes:
         return dict(tag="Too large", head=["Bigger than Wix ", "allows"],
                     why=f"It's {width:,} px wide. The limit is 5,000 px.",
-                    fix=dict(label="Shrink to 5,000 px", sub="Looks identical."))
+                    fix=dict(label="Shrink to 5,000 px", sub="It looks the same."))
     if "format" in codes:
         kind = "cutout" if cutout else "photo"
-        tail = "Same pixels." if cutout else "Same pixels, much lighter file."
         return dict(tag="Wrong file type", head=[f"A {kind} saved ", f"as {asset.get('format') or 'another type'}"],
-                    why=f"{kind.capitalize()}s should be {want}. {tail}",
-                    fix=dict(label=f"Save as {want}", sub="Looks identical."))
+                    why=f"{kind.capitalize()}s should be {want}.",
+                    fix=dict(label=f"Save as {want}", sub="It looks the same." if cutout else "It looks the same and loads faster."))
     unknown = "dpi" not in codes
     return dict(tag="No DPI set" if unknown else "Wrong DPI", head=["The DPI isn't ", "set to 72"],
                 why="The file has no DPI set. Wix asks for 72." if unknown else f"The file says {asset['dpi'][0]:g} dpi. Wix asks for 72.",
-                fix=dict(label="Set to 72 dpi", sub="Looks identical."))
+                fix=dict(label="Set to 72 dpi", sub="Only the DPI tag changes. The picture stays exactly as it is."))
 
 
 def _needs_copy(card, asset, codes):
@@ -118,24 +129,24 @@ def _needs_copy(card, asset, codes):
     svg_code = next((c for c in SVG_COPY if c in codes), None)
     if asset["action"] == "Replace by designer":
         brand = reviewer.get("reason", "").startswith("Real brand")
+        seen = re.sub(r"^Real brand:?\s*", "", reviewer.get("reason", ""))
         out = dict(tag="Real brand" if brand else "Replace image",
                    head=["A real brand ", "is visible"] if brand else ["This image needs ", "replacing"],
-                   why=reviewer.get("reason") or asset.get("note") or (first["evidence"] if first else ""),
+                   why=seen[:1].upper() + seen[1:] or asset.get("note") or (first["evidence"] if first else ""),
                    cant=reviewer.get("action") or "Replace or retouch this image.")
     elif reviewer.get("question"):
         out = dict(tag=SVG_COPY[svg_code][0] if svg_code else "Your call", head=[reviewer["question"], ""],
                    why=reviewer.get("reason") or card["reason"],
                    cant=reviewer.get("action") or "Decide, then fix or replace the file yourself.")
-    elif asset.get("format") == "SVG" and codes <= {"source", "editor-qa"}:
-        out = dict(tag="Check the original", head=["This vector ", "looks right"],
-                   why=reviewer.get("reason") or "The copy on the page passes Claude's checks. Claude can't reach the original file.",
-                   cant=reviewer.get("action") or "Run the original through the Wix SVG QA tool. Re-export it only if it fails.")
     elif asset.get("format") == "SVG":
         tag, head = SVG_COPY.get(svg_code, SVG_DEFAULT)
         finding = next((f for f in findings if f["code"] == svg_code), first)
-        where = "from the published file" if asset["proof"] != "Wix media source" else "in a vector"
-        out = dict(tag=tag, head=head, why=reviewer.get("reason") or (finding["evidence"] if finding else ""),
-                   cant=reviewer.get("action") or f"Claude can't fix this {where}. Re-export it from the source.")
+        why, ink = finding["evidence"] if finding else "", asset.get("inkBounds")
+        if svg_code == "art-size" and ink:
+            why = f"Its longer side is about {max(ink[2], ink[3]):.0f} px. It should be 160."
+        where = "Claude only has the copy from the page, so" if asset["proof"] != "Wix media source" else "Claude can't fix this one safely, so"
+        out = dict(tag=tag, head=head, why=reviewer.get("reason") or why,
+                   cant=reviewer.get("action") or f"{where} export it again from your design file.")
     elif "small" in codes and needs_master(_width(asset), _minimum(asset)):
         out = dict(tag="Far too small", head=["Too small to ", "enlarge well"],
                    why=reviewer.get("reason") or f"It's {_width(asset):,} px wide and needs {_minimum(asset):,} px. That's more than 2× bigger.",
@@ -160,7 +171,9 @@ def copy(card, asset, state, svg_fix=False):
                    why="It comes with a Wix widget. It isn't one of your uploads, so there's nothing to check.")
     elif state == "good":
         out.update(tag="Good", head=["This image is ", "good"], why="It passes every check in the media guide.")
-        if "editor-qa" in codes:
+        if "source" in codes:
+            out["why"] = "The copy on the page passes every check. Claude couldn't reach the original file."
+        elif "editor-qa" in codes:
             out["notes"] = ["Run it through the Wix SVG QA tool before you upload it."]
     else:
         if svg_fix:
@@ -205,8 +218,18 @@ def unique(items):
     return out
 
 
-def desk(data, audit, svg_fixes=()):
-    """Rows the review desk shows, in list order. svg_fixes: keys of SVGs with a checked fix."""
+def _custom_copy(asset, entry):
+    """Copy for a file Claude made because the designer asked for it."""
+    dims, size = asset.get("dimensions"), entry["size"]
+    return dict(tag="Made on request", head=["You asked for ", "a change"], why="", cant="", notes=[],
+                rows=[["Size", f"{dims[0]:,} × {dims[1]:,}", f"{size[0]:,} × {size[1]:,}"]] if dims and dims != size else [],
+                fix=dict(label=entry["did"], sub="Claude made this file after your request. Drag the slider to compare."))
+
+
+def desk(data, audit, svg_fixes=(), custom=None):
+    """Rows the review desk shows, in list order. svg_fixes: keys of SVGs with a checked fix.
+    custom: {key: index entry} of files made on request (add_fix); they replace whatever the row said."""
+    custom = custom or {}
     assets = {a["key"]: a for a in audit["assets"]}
     rows = []
     for card in data["cards"]:
@@ -215,8 +238,14 @@ def desk(data, audit, svg_fixes=()):
         state = status(card, asset, svg_fix)
         if state is None:
             continue
-        rows.append(dict(key=card["key"], label=card["label"], status=state, ext=ext(asset, state),
-                         **copy(card, asset, state, svg_fix and state == "fix")))
+        row = dict(key=card["key"], label=card["label"], status=state, ext=ext(asset, state), group="",
+                   **copy(card, asset, state, svg_fix and state == "fix"))
+        if state == "fix":
+            row["group"] = fix_group(asset, _codes(asset))
+        if card["key"] in custom:
+            entry = custom[card["key"]]
+            row.update(status="fix", group="custom", ext=entry["file"].rsplit(".", 1)[1], **_custom_copy(asset, entry))
+        rows.append(row)
     rows.sort(key=lambda r: ORDER.index(r["status"]))
     names = unique([(r["key"], slug(r["label"]), r["ext"]) for r in rows if r["status"] != "ui"])
     for row in rows:
