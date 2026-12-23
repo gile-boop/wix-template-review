@@ -1,9 +1,13 @@
 """Photo super-resolution for reviewed exports. The bundled model runs locally."""
 from pathlib import Path
+from threading import Lock
+
 from PIL import Image
 
 # Production triage default. Wix specifies output widths, not an upscale limit.
 MAX_ENLARGEMENT = 2
+# OpenCV crashes when two threads create a model at the same time. One enlargement already uses every core.
+ONE_AT_A_TIME = Lock()
 
 
 def needs_master(width, target):
@@ -11,6 +15,11 @@ def needs_master(width, target):
 
 
 def upscale_photo(image, size):
+    with ONE_AT_A_TIME:
+        return _upscale(image, size)
+
+
+def _upscale(image, size):
     try:
         import cv2
         import numpy as np
