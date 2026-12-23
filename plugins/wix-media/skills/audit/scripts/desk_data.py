@@ -126,6 +126,10 @@ def _needs_copy(card, asset, codes):
         out = dict(tag=SVG_COPY[svg_code][0] if svg_code else "Your call", head=[reviewer["question"], ""],
                    why=reviewer.get("reason") or card["reason"],
                    cant=reviewer.get("action") or "Decide, then fix or replace the file yourself.")
+    elif asset.get("format") == "SVG" and codes <= {"source", "editor-qa"}:
+        out = dict(tag="Check the original", head=["This vector ", "looks right"],
+                   why=reviewer.get("reason") or "The copy on the page passes Claude's checks. Claude can't reach the original file.",
+                   cant=reviewer.get("action") or "Run the original through the Wix SVG QA tool. Re-export it only if it fails.")
     elif asset.get("format") == "SVG":
         tag, head = SVG_COPY.get(svg_code, SVG_DEFAULT)
         finding = next((f for f in findings if f["code"] == svg_code), first)
@@ -170,6 +174,7 @@ def copy(card, asset, state, svg_fix=False):
 
 
 def slug(label):
+    label = re.sub(r"\.(jpe?g|png|webp|gif|avif|svg|tiff?|bmp)$", "", label.strip(), flags=re.I)
     return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:80].strip("-") or "image"
 
 

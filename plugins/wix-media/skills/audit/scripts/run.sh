@@ -21,7 +21,20 @@ case "$action" in
       "${PYTHON:-python3}" -m venv "$runtime/venv"
       "$runtime/venv/bin/python" -m pip install 'pillow>=10' 'openpyxl>=3.1,<4'
     fi
-    npm install --registry "${WIX_AUDIT_NPM_REGISTRY:-https://registry.npmjs.org}" --prefix "$runtime" --no-audit --no-fund playwright@1.62.1 sharp@0.35.5
+    registry=${WIX_AUDIT_NPM_REGISTRY:-}
+    if [[ -z "$registry" ]]; then
+      # Wix laptops block the public registry and other machines cannot reach the Wix one, so use the first that answers.
+      for candidate in https://registry.npmjs.org "$(npm config get registry 2>/dev/null || true)" https://npm.dev.wixpress.com; do
+        candidate=${candidate%/}
+        if [[ "$candidate" == http* ]] && curl -fsS --max-time 15 -o /dev/null "$candidate/playwright/1.62.1" 2>/dev/null; then registry=$candidate; break; fi
+      done
+      if [[ -z "$registry" ]]; then
+        echo 'No npm registry answered (tried registry.npmjs.org, your npm default and npm.dev.wixpress.com). Check your internet or VPN, or set WIX_AUDIT_NPM_REGISTRY.' >&2
+        exit 1
+      fi
+    fi
+    echo "npm registry: $registry"
+    npm install --registry "$registry" --prefix "$runtime" --no-audit --no-fund playwright@1.62.1 sharp@0.35.5
     if [[ -z "${CHROME_PATH:-}" ]]; then "$runtime/node_modules/.bin/playwright" install chromium; fi
     ;;
   collect) exec node "$scripts/collect.cjs" "$@" ;;
